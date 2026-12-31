@@ -1,0 +1,49 @@
+# Метаданные автономной игры. Версия подставляется из DEB при сборке.
+name: snake-3d-zig
+title: "Snake 3D: ZIG"
+version: '@VERSION@'
+base: core24
+architectures: ['@ARCH@']
+grade: stable
+confinement: strict
+license: Proprietary
+summary: Guide a snake through five worlds and collect 35 kinds of fruit
+description: |
+  Cross a fern grove, canyon, northern slate, dunes and open steppe.
+  Eat fruit to grow, steer clear of rising walls and try to fill 225 squares.
+  In the dunes, guide a sandworm that bursts from the ground.
+  Pick your speed and camera, set the weather and watch the day turn to night.
+  Play offline in 21 languages with local scores and controller support.
+apps:
+  snake-3d-zig:
+    command: bin/start
+    plugs: [desktop, desktop-legacy, gsettings, opengl, wayland, x11, audio-playback]
+environment:
+  SNAP_DESKTOP_RUNTIME: $SNAP/gnome-platform
+  GTK_USE_PORTAL: '1'
+plugs:
+  gnome-46-2404:
+    interface: content
+    target: $SNAP/gnome-platform
+    default-provider: gnome-46-2404
+  gpu-2404:
+    interface: content
+    target: $SNAP/gpu-2404
+    default-provider: mesa-2404
+  gtk-3-themes:
+    interface: content
+    target: $SNAP/data-dir/themes
+    default-provider: gtk-common-themes
+  icon-themes:
+    interface: content
+    target: $SNAP/data-dir/icons
+    default-provider: gtk-common-themes
+  sound-themes:
+    interface: content
+    target: $SNAP/data-dir/sounds
+    default-provider: gtk-common-themes
+layout:
+  /usr/share/libdrm:
+    bind: $SNAP/gpu-2404/libdrm
+  /usr/share/drirc.d:
+    symlink: $SNAP/gpu-2404/drirc.d

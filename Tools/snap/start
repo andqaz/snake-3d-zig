@@ -1,0 +1,6 @@
+#!/bin/sh
+# Запускает Linux-сборку Unreal Engine в окружении GNOME и Mesa с профилем Snap.
+set -eu
+exec "$SNAP/gpu-2404/bin/gpu-2404-provider-wrapper" \
+    "$SNAP_DESKTOP_RUNTIME/command-chain/desktop-launch" \
+    "$SNAP/app/Snake.sh" -SaveToUserDir "-UserDir=$SNAP_USER_COMMON" "$@"

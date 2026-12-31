@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Страница игры. Подписи и описания загружаются из общего каталога переводов. -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091911"><title>Snake 3D: ZIG — Andrey Komarov</title>
+<meta name="description" content="Grow a snake across five living worlds. Download Snake 3D: ZIG for Windows and Linux or play a quick round in your browser.">
+<meta property="og:title" content="Snake 3D: ZIG"><meta property="og:image" content="https://andqaz.github.io/snake-3d-zig/assets/hero0.webp">
+<link rel="icon" href="assets/zig.png"><link rel="stylesheet" href="style.css">
+<link rel="preload" href="assets/hero0.webp" as="image"><script type="module" src="site.js"></script></head>
+<body><header><a class="brand" href="#top" dir="ltr"><img src="assets/zig.png" alt="">ZIG</a>
+<nav><a href="#about" data-t="about"></a><a href="#worlds" data-t="worldHeading"></a><a href="#systems" data-t="requirements"></a></nav>
+<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><select aria-label="Language"></select></label></header>
+<main id="top"><section class="hero">
+<div class="art"><img id="vista" alt="" src="assets/hero0.webp"></div>
+<div class="lead"><div class="cap" dir="ltr">SNAKE 3D</div><h1 dir="ltr">ZIG</h1><p data-t="short"></p>
+<div class="actions"><button id="start" class="primary"><span aria-hidden="true">▶</span> <span data-t="Play"></span></button>
+<a class="button" href="#systems"><span aria-hidden="true">↓</span> <span data-t="download"></span></a></div></div>
+<div class="picker"><button id="prev" aria-label="Previous">‹</button><div><small id="counter" dir="ltr">01 / 05</small><strong id="current"></strong></div><button id="next" aria-label="Next">›</button><button id="cycle" aria-label="Pause slideshow">Ⅱ</button></div>
+</section>
+<section id="about" class="block split"><div><small dir="ltr">01 / 03</small><h2 data-t="about"></h2><p data-t="rules"></p><p data-t="features"></p><div class="keys" dir="ltr"><kbd>← ↑ ↓ →</kbd> <kbd>W A S D</kbd> <kbd>Esc</kbd></div></div>
+<img id="board" src="assets/board0.webp" alt="" loading="lazy"></section>
+<section class="block" id="worlds"><small dir="ltr">02 / 03</small><h2 data-t="worldHeading"></h2><div id="cards"></div></section>
+<section class="block" id="systems"><small dir="ltr">03 / 03 &nbsp; · &nbsp; V1.0.0</small><h2 data-t="requirements"></h2>
+<div class="platforms"><article><h3>Windows</h3><p dir="ltr">Windows 10 / 11 · DirectX 12 · SM6</p><p><span data-t="install"></span> <code>Snake.exe</code></p>
+<div class="downloads"><a data-file="ZIG-Win64.zip">Windows x64</a><a data-file="ZIG-WinARM64.zip">Windows ARM64</a></div></article>
+<article><h3>Linux</h3><p dir="ltr">Linux · Vulkan · Ubuntu</p><p><span data-t="install"></span> <code>./ZIG/Snake.sh</code></p>
+<div class="downloads"><a data-file="ZIG-Linux-x86_64.tar.gz">Linux x64</a><a data-file="ZIG-Ubuntu-amd64.deb">Ubuntu DEB</a><a data-file="snake-3d-zig_1.0.0_amd64.snap">Ubuntu Snap</a></div></article></div>
+<div class="legal"><a href="license.txt" data-t="licenseLabel"></a><span data-t="licenseSummary"></span></div></section></main>
+<footer><span dir="ltr">© 2026 Andrey Komarov</span><a data-file="SHA256SUMS.txt">SHA-256</a><a href="https://github.com/andqaz/snake-3d-zig">GitHub ↗</a></footer>
+<dialog><div class="bar"><b dir="ltr">ZIG · WEB</b><output>0</output><button id="pause">Ⅱ</button><button id="close">×</button></div><canvas width="750" height="750"></canvas>
+<div class="pad" dir="ltr"><button data-key="Left">←</button><button data-key="Up">↑</button><button data-key="Down">↓</button><button data-key="Right">→</button></div></dialog>
+</body></html>

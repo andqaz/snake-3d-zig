@@ -1,0 +1,4 @@
+*.sh text eol=lf
+Tools/snap/start text eol=lf
+*.in text eol=lf
+*.uasset binary

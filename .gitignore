@@ -1,0 +1,15 @@
+# Локальные продукты сборки Unreal и пользовательские данные.
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Release/
+*.log
+*.pdb
+*.sln
+*.suo
+.vs/
+__pycache__/
+.ruff_cache/
+Content/Developers/
+Build/Windows/FileOpenOrder/
