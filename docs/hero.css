@@ -129,7 +129,7 @@ h1 {
   border-color: #c6ecdb99;
   background: #10302bd9;
 }
-.primary {
+.actions .primary {
   position: relative;
   overflow: hidden;
   background: linear-gradient(#fff1ac, #ffc45b);

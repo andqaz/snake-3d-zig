@@ -7,6 +7,27 @@
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWave.h"
 #include "Misc/ConfigCacheIni.h"
+#if defined(__EMSCRIPTEN__)
+#include <emscripten/emscripten.h>
+
+/// Читает только код языка и номер мира из ссылки сайта в главном потоке браузера.
+static void ApplyWebSelection(FSnakeProfile &Profile)
+{
+    const int World = MAIN_THREAD_EM_ASM_INT({
+        const value = new URL(location.href).searchParams.get("world");
+        return value && /^[0-9]$/.test(value) ? Number(value) : -1;
+    });
+    if (World >= 0 && World < Biomes::Count)
+        Profile.Values[FSnakeProfile::World] = World;
+    const int Code = MAIN_THREAD_EM_ASM_INT({
+        const language = new URL(location.href).searchParams.get("lang");
+        return language && /^[a-z]{2}$/.test(language) ? language.charCodeAt(0) * 256 + language.charCodeAt(1) : 0;
+    });
+    if (Code)
+        Profile.Language = FString::Printf(TEXT("%c%c"), Code >> 8, Code & 255);
+}
+#endif
+
 using Phase = FSnakeMatch::EPhase;
 using Opt = FSnakeProfile;
 ASnakeMode::ASnakeMode()
@@ -18,6 +39,9 @@ void ASnakeHUD::BeginPlay()
 {
     Super::BeginPlay();
     Profile.Load();
+#if defined(__EMSCRIPTEN__)
+    ApplyWebSelection(Profile);
+#endif
     GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"),
                        ProjectVersion, GGameIni);
     LoadEmblems();

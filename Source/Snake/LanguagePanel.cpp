@@ -23,9 +23,8 @@ void ASnakeHUD::LanguagePanel()
     Text(TEXT("S N A K E"), W * .5f, Y - 94 * S, 18 * S, Theme.Accent, true, true);
     Text(Heading, W * .5f, Y - 48 * S, 38 * S, Theme.Paper, true, true, 650 * S);
     float Mx = 0, My = 0;
-    const bool Mouse = PlayerOwner->GetMousePosition(Mx, My);
-    const bool Press = PlayerOwner->WasInputKeyJustPressed(EKeys::LeftMouseButton);
-    const bool Release = PlayerOwner->WasInputKeyJustReleased(EKeys::LeftMouseButton);
+    bool Press, Release;
+    const bool Mouse = ReadPointer(Mx, My, Press, Release);
     const bool Moved = Mouse && Cursor != FVector2D(Mx, My);
     Cursor = {Mx, My};
     for (int I = 0; I < Languages.Names.Num(); ++I)

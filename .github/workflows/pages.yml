@@ -1,0 +1,46 @@
+# Собирает сайт и проверенную поставку Unreal в одном артефакте Pages.
+# В репозитории остаются только исходники, крупные файлы публикуются через Releases.
+name: Publish ZIG
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/pages.yml", "Tools/web/SHA256SUMS"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs
+            Tools/web
+      - name: Verify and stage the Unreal WebGPU build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0.0 --pattern ZIG-WebGPU.zip
+          sha256sum --check Tools/web/SHA256SUMS
+          unzip -q ZIG-WebGPU.zip -d docs/play
+          test -f docs/play/index.html
+          test -f docs/play/sw.js
+          test -f docs/play/Snake/Binaries/Wasm/Snake-Wasm-Shipping.wasm
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: publish
+        uses: actions/deploy-pages@v5

@@ -22,7 +22,7 @@ Choose the archive matching your CPU. Verify it against SHA256SUMS.txt and extra
 - Linux x64 or ARM64 with Vulkan — run `./ZIG/Snake.sh`. For ARM64 use Ubuntu 24.04 or a compatible system with glibc 2.38 or later.
 - Ubuntu — use the matching DEB package with `sudo apt install ./ZIG-Ubuntu-amd64.deb` or `sudo apt install ./ZIG-Ubuntu-arm64.deb`.
 
-Steer with the arrow keys, WASD or a controller. The website includes a small 2D browser game with touch and keyboard controls. The full 3D game runs locally in Unreal Engine.
+Steer with the arrow keys, WASD or a controller. [Play in your browser](https://andqaz.github.io/snake-3d-zig/play/) with the same Unreal project compiled to WebAssembly. The experimental UE 5.9 WebGPU renderer needs a compatible browser and GPU with BC texture compression. It does not support hardware ray tracing. On touchscreens, swipe to steer and tap to pause.
 
 ## Build
 
@@ -39,7 +39,18 @@ python Tools/native/package.py Win64
 
 For Windows ARM64 run `Tools\native\launcher.cmd` and use the WinARM64 target for both commands. For Linux use Linux or LinuxArm64 and provide the matching multi-architecture SDK with `-LinuxSDK`. On Ubuntu, pass the resulting tar.gz, a 256 px PNG icon and the version to `bash Tools/native/ubuntu.sh`. Then pass the DEB and icon to `sh Tools/snap/pack.sh`.
 
-Serve the static site with `python -m http.server 8172 --directory docs` and open [localhost](http://localhost:8172/).
+### WebGPU
+
+Install the Wasm platform for UE 5.9 and activate Emscripten 6.0.10. With `$engine` set as above, use a fresh output directory outside the checkout.
+
+```powershell
+$out = Join-Path $HOME ZIG-Web-Build
+& "$engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$PWD/Snake.uproject" -platform=Wasm -clientconfig=Shipping -build -cook -stage -pak -iostore -package -archive "-archivedirectory=$out" -unattended -utf8output
+python Tools/web/package.py "$engine" "$out/Wasm" "$out/ZIG-WebGPU.zip"
+python "$engine/Platforms/Wasm/Build/Tools/web/serve.py" --root "$out/Wasm" --port 8900
+```
+
+Open [localhost](http://127.0.0.1:8900/). Use HTTPS outside localhost. The host must support byte ranges. The engine service worker enables cross-origin isolation on GitHub Pages. The Pages workflow verifies the release archive against `Tools/web/SHA256SUMS` before expanding it under `/play/` beside the site in `docs`.
 
 ## Rights
 

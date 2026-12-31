@@ -1,5 +1,4 @@
-/** Главная страница ZIG. Синхронизирует язык, тему, галерею и выбранную сцену мини-игры. */
-import { startGame } from "./play.js?v=2";
+/** Главная страница ZIG. Синхронизирует язык, тему, галерею и ссылку на выбранный мир Unreal. */
 import { icon } from "./icons.js";
 import { atmosphere } from "./atmosphere.js";
 import { languages } from "./language.js";
@@ -85,6 +84,11 @@ function habitat(i) {
           scene.lastElementChild.src = "assets/board" + n + ".webp";
       });
   }
+  const query = new URLSearchParams({
+    lang: document.documentElement.lang,
+    world: String(n),
+  });
+  $("#start").href = "./play/?" + query;
   const style = document.documentElement.style;
   style.setProperty("--accent", colors[n]);
   style.setProperty("--bg", backgrounds[n]);
@@ -155,7 +159,6 @@ function language(code) {
   document.documentElement.lang = code;
   document.dir = ["ar", "ur"].includes(code) ? "rtl" : "ltr";
   $('meta[name="description"]').content = locale.short;
-  $("#close").setAttribute("aria-label", locale.Back);
   document
     .querySelectorAll("[data-t]")
     .forEach((el) => (el.textContent = locale[el.dataset.t]));
@@ -180,7 +183,6 @@ language(
 $("#prev").onclick = () => choose(world - 1);
 $("#next").onclick = () => choose(world + 1);
 cycle.onclick = () => rotate(!running);
-$("#start").onclick = () => startGame(locale, world, colors[world]);
 hero.onpointermove = (e) => {
   if (running && !reduced.matches && e.pointerType === "mouse") {
     hero.style.setProperty("--x", (e.clientX / innerWidth - 0.5) * 16 + "px");

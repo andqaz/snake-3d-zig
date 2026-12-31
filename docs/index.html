@@ -8,7 +8,7 @@
     <title>Snake 3D: ZIG — Andrey Komarov</title>
     <meta
       name="description"
-      content="Grow a snake across five living worlds. Download Snake 3D: ZIG for Windows and Linux or play a quick round in your browser."
+      content="Grow a snake across five living worlds. Download Snake 3D: ZIG for Windows and Linux or play the Unreal Engine 5.9 WebGPU build in your browser."
     />
     <meta property="og:title" content="Snake 3D: ZIG" />
     <meta
@@ -16,10 +16,10 @@
       content="https://andqaz.github.io/snake-3d-zig/assets/hero0.webp"
     />
     <link rel="icon" href="assets/zig.png" />
-    <link rel="stylesheet" href="style.css?v=2" />
-    <link rel="stylesheet" href="hero.css" />
+    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="hero.css?v=3" />
     <link rel="preload" href="assets/hero0.webp" as="image" />
-    <script type="module" src="site.js?v=2"></script>
+    <script type="module" src="site.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -62,9 +62,9 @@
           <h1 dir="ltr">ZIG</h1>
           <p data-t="short"></p>
           <div class="actions">
-            <button id="start" class="primary" data-icon="play">
+            <a id="start" href="./play/" class="primary button" data-icon="play">
               <span data-t="Play"></span>
-            </button>
+            </a>
             <a class="button" href="#systems" data-icon="download"
               ><span data-t="download"></span
             ></a>
@@ -159,20 +159,6 @@
         >GitHub</a
       >
     </footer>
-    <dialog id="game">
-      <div class="bar">
-        <b dir="ltr">ZIG</b><span data-icon="fruit"></span><output>0</output
-        ><button id="pause"></button
-        ><button id="close" data-icon="close"></button>
-      </div>
-      <canvas width="750" height="750"></canvas>
-      <div class="pad" dir="ltr">
-        <button data-key="Left" data-icon="Left"></button
-        ><button data-key="Up" data-icon="Up"></button
-        ><button data-key="Down" data-icon="Down"></button
-        ><button data-key="Right" data-icon="Right"></button>
-      </div>
-    </dialog>
     <dialog id="viewer">
       <div class="bar">
         <strong></strong><button data-icon="prev"></button

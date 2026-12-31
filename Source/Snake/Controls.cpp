@@ -1,7 +1,50 @@
 // Объединяет ввод мыши, клавиатуры и геймпада. Переназначение влияет только на движение.
 #include "SnakeMode.h"
 #include "GameFramework/PlayerController.h"
+#include "Engine/Canvas.h"
 using Opt = FSnakeProfile;
+
+bool ASnakeHUD::ReadPointer(float &X, float &Y, bool &Pressed, bool &Released)
+{
+    Pressed = PlayerOwner->WasInputKeyJustPressed(EKeys::TouchKeys[ETouchIndex::Touch1]);
+    Released = PlayerOwner->WasInputKeyJustReleased(EKeys::TouchKeys[ETouchIndex::Touch1]);
+    bool Down = false;
+    PlayerOwner->GetInputTouchState(ETouchIndex::Touch1, X, Y, Down);
+    if (Down || Pressed || Released)
+        return true;
+    Pressed = PlayerOwner->WasInputKeyJustPressed(EKeys::LeftMouseButton);
+    Released = PlayerOwner->WasInputKeyJustReleased(EKeys::LeftMouseButton);
+    return PlayerOwner->GetMousePosition(X, Y);
+}
+
+void ASnakeHUD::Swipe()
+{
+    float X, Y;
+    bool Down;
+    PlayerOwner->GetInputTouchState(ETouchIndex::Touch1, X, Y, Down);
+    const FVector2D Point(X, Y);
+    if (PlayerOwner->WasInputKeyJustPressed(EKeys::TouchKeys[ETouchIndex::Touch1]))
+    {
+        GestureStart = Point;
+        TrackingSwipe = true;
+    }
+    if (!TrackingSwipe)
+        return;
+    const FVector2D Delta = Point - GestureStart;
+    const double Threshold = FMath::Min(Canvas->SizeX, Canvas->SizeY) * .045;
+    if (Delta.Size() >= Threshold)
+    {
+        const bool Horizontal = FMath::Abs(Delta.X) > FMath::Abs(Delta.Y);
+        Match.Turn(Horizontal ? FIntPoint(Delta.X > 0 ? 1 : -1, 0) : FIntPoint(0, Delta.Y > 0 ? 1 : -1));
+        TrackingSwipe = false;
+    }
+    else if (!Down)
+    {
+        TrackingSwipe = false;
+        Return();
+    }
+}
+
 void ASnakeHUD::Controls()
 {
     auto Hit = [&](FKey K) { return PlayerOwner->WasInputKeyJustPressed(K); };
@@ -66,6 +109,7 @@ void ASnakeHUD::Controls()
     }
     if (Screen == Page::Play)
     {
+        Swipe();
         const FIntPoint D[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         for (int I = 0; I < 4; I++)
             if (Move(I))
@@ -96,7 +140,8 @@ void ASnakeHUD::Controls()
     }
     float X, Y, W, H, S, Mx, My;
     Layout(X, Y, W, H, S);
-    if (!PlayerOwner->GetMousePosition(Mx, My))
+    bool Pressed, Released;
+    if (!ReadPointer(Mx, My, Pressed, Released))
         return;
     bool Changed = Cursor != FVector2D(Mx, My);
     Cursor = {Mx, My};
@@ -105,11 +150,11 @@ void ASnakeHUD::Controls()
         Held = -1;
         return;
     }
-    if (Changed || Hit(EKeys::LeftMouseButton))
+    if (Changed || Pressed)
         Selection = int((My - Y) / H);
-    if (Hit(EKeys::LeftMouseButton))
+    if (Pressed)
         Held = Selection;
-    if (PlayerOwner->WasInputKeyJustReleased(EKeys::LeftMouseButton) && Held == Selection)
+    if (Released && Held == Selection)
     {
         Held = -1;
         if (Screen == Page::Audio && Rows[Selection].Id < Opt::Count && Mx > X + W * .47f && Mx < X + W * .79f)

@@ -86,6 +86,9 @@ private:
     int Selection = 0, Capture = -1, RoundBest = 0;
     bool Paused = false, NewRecord = false;
     double Clock = 0, Opened = 0, RecordTime = -10;
+    // Жест начинается только при новом касании на игровом поле.
+    FVector2D GestureStart{};
+    bool TrackingSwipe = false;
     FVector2D Cursor{-1, -1};
     UPROPERTY()
     TObjectPtr<class UAudioComponent> Track;
@@ -139,6 +142,10 @@ private:
     /** Рисует залпы справа от границы панели в экранных координатах. */
     void Fireworks(float PanelRight);
     void Layout(float &X, float &Y, float &W, float &H, float &S) const;
+    /** Читает общий указатель для меню и панели языков, включая отпускание пальца. */
+    bool ReadPointer(float &X, float &Y, bool &Pressed, bool &Released);
+    /** Преобразует свайп в очередной поворот, короткое касание ставит игру на паузу. */
+    void Swipe();
     void Controls();
     void Overlay();
 };
