@@ -16,9 +16,10 @@
       content="https://andqaz.github.io/snake-3d-zig/assets/hero0.webp"
     />
     <link rel="icon" href="assets/zig.png" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="hero.css" />
     <link rel="preload" href="assets/hero0.webp" as="image" />
-    <script type="module" src="site.js"></script>
+    <script type="module" src="site.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -30,44 +31,57 @@
         ><a href="#worlds" data-t="worldHeading"></a
         ><a href="#systems" data-t="requirements"></a>
       </nav>
-      <label
-        ><svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          aria-hidden="true"
+      <div class="language">
+        <button
+          id="language"
+          aria-haspopup="listbox"
+          aria-controls="languages"
+          aria-expanded="false"
+          data-icon="globe"
         >
-          <circle cx="12" cy="12" r="10" />
-          <ellipse cx="12" cy="12" rx="4" ry="10" />
-          <path d="M2 12h20" /></svg
-        ><select aria-label="Language"></select
-      ></label>
+          <span></span><i data-icon="down"></i>
+        </button>
+        <div role="listbox" id="languages" hidden></div>
+      </div>
     </header>
     <main id="top">
       <section class="hero">
-        <div class="art"><img id="vista" alt="" src="assets/hero0.webp" /></div>
+        <div class="art" aria-hidden="true">
+          <div id="landscape">
+            <img
+              class="active"
+              alt=""
+              src="assets/hero0.webp"
+              fetchpriority="high"
+            />
+          </div>
+          <canvas id="air"></canvas>
+        </div>
         <div class="lead">
           <div class="cap" dir="ltr">SNAKE 3D</div>
           <h1 dir="ltr">ZIG</h1>
           <p data-t="short"></p>
           <div class="actions">
-            <button id="start" class="primary">
-              <span aria-hidden="true">▶</span> <span data-t="Play"></span>
+            <button id="start" class="primary" data-icon="play">
+              <span data-t="Play"></span>
             </button>
-            <a class="button" href="#systems"
-              ><span aria-hidden="true">↓</span> <span data-t="download"></span
+            <a class="button" href="#systems" data-icon="download"
+              ><span data-t="download"></span
             ></a>
           </div>
         </div>
-        <div class="picker">
-          <button id="prev" aria-label="Previous">‹</button>
-          <div>
-            <small id="counter" dir="ltr">01 / 05</small
-            ><strong id="current"></strong>
+        <div class="deck">
+          <div class="picker">
+            <button id="prev" data-icon="prev"></button
+            ><strong id="current"></strong
+            ><button id="next" data-icon="next"></button>
+            <button id="cycle">
+              <svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="20" pathLength="1" />
+              </svg>
+            </button>
           </div>
-          <button id="next" aria-label="Next">›</button
-          ><button id="cycle" aria-label="Pause slideshow">Ⅱ</button>
+          <div id="cards"></div>
         </div>
       </section>
       <section id="about" class="block split">
@@ -77,22 +91,40 @@
           <p data-t="rules"></p>
           <p data-t="features"></p>
           <div class="keys" dir="ltr">
-            <kbd>← ↑ ↓ →</kbd> <kbd>W A S D</kbd> <kbd>Esc</kbd>
+            <kbd data-icon="Left"></kbd><kbd data-icon="Up"></kbd
+            ><kbd data-icon="Down"></kbd><kbd data-icon="Right"></kbd
+            ><kbd>W A S D</kbd><kbd>Esc</kbd>
           </div>
         </div>
-        <img id="board" src="assets/board0.webp" alt="" loading="lazy" />
+        <button id="zoom">
+          <img id="board" src="assets/board0.webp" alt="" loading="lazy" /><i
+            data-icon="expand"
+          ></i>
+        </button>
       </section>
       <section class="block" id="worlds">
         <small dir="ltr">02 / 03</small>
         <h2 data-t="worldHeading"></h2>
-        <div id="cards"></div>
+        <div id="gallery"></div>
       </section>
       <section class="block" id="systems">
         <small dir="ltr">03 / 03 &nbsp; · &nbsp; V1.0.0</small>
         <h2 data-t="requirements"></h2>
+        <div class="arch" dir="ltr">
+          <label
+            ><input type="radio" name="cpu" value="x64" checked /><span
+              >x64</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="cpu" value="arm64" /><span
+              >ARM64</span
+            ></label
+          >
+        </div>
         <div class="platforms">
           <article>
-            <h3>Windows</h3>
+            <h3 data-icon="windows">Windows</h3>
             <p dir="ltr">Windows 10 / 11 · DirectX 12 · SM6</p>
             <p><span data-t="install"></span> <code>Snake.exe</code></p>
             <div class="downloads">
@@ -101,7 +133,7 @@
             </div>
           </article>
           <article>
-            <h3>Linux</h3>
+            <h3 data-icon="monitor">Linux</h3>
             <p dir="ltr">Linux · Vulkan · Ubuntu 24.04+</p>
             <p><span data-t="install"></span> <code>./ZIG/Snake.sh</code></p>
             <div class="downloads">
@@ -123,18 +155,30 @@
     <footer>
       <span dir="ltr">© 2026 Andrey Komarov</span
       ><a data-file="SHA256SUMS.txt">SHA-256</a
-      ><a href="https://github.com/andqaz/snake-3d-zig">GitHub ↗</a>
+      ><a href="https://github.com/andqaz/snake-3d-zig" data-icon="external"
+        >GitHub</a
+      >
     </footer>
-    <dialog>
+    <dialog id="game">
       <div class="bar">
-        <b dir="ltr">ZIG · WEB</b><output>0</output><button id="pause">Ⅱ</button
-        ><button id="close">×</button>
+        <b dir="ltr">ZIG</b><span data-icon="fruit"></span><output>0</output
+        ><button id="pause"></button
+        ><button id="close" data-icon="close"></button>
       </div>
       <canvas width="750" height="750"></canvas>
       <div class="pad" dir="ltr">
-        <button data-key="Left">←</button><button data-key="Up">↑</button
-        ><button data-key="Down">↓</button><button data-key="Right">→</button>
+        <button data-key="Left" data-icon="Left"></button
+        ><button data-key="Up" data-icon="Up"></button
+        ><button data-key="Down" data-icon="Down"></button
+        ><button data-key="Right" data-icon="Right"></button>
       </div>
+    </dialog>
+    <dialog id="viewer">
+      <div class="bar">
+        <strong></strong><button data-icon="prev"></button
+        ><button data-icon="next"></button><button data-icon="close"></button>
+      </div>
+      <img alt="" />
     </dialog>
   </body>
 </html>

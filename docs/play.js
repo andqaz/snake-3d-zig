@@ -2,9 +2,10 @@
  * Браузерная мини-игра для страницы ZIG. Поле 15×15, управление с клавиатуры
  * и жестами. Один цикл анимации на открытое окно, без сетевых запросов.
  */
+import { icon } from "./icons.js";
 const vectors = { Left: [-1, 0], Up: [0, -1], Right: [1, 0], Down: [0, 1] };
 const keys = { KeyA: "Left", KeyW: "Up", KeyD: "Right", KeyS: "Down" };
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector("#game");
 const canvas = dialog.querySelector("canvas"),
   ctx = canvas.getContext("2d");
 const button = dialog.querySelector("#pause");
@@ -142,11 +143,21 @@ export function startGame(text, world, tint) {
     last = now;
     draw(body, food, now, world, tint);
     dialog.querySelector("output").value = body.length - 4;
-    button.textContent = mode === "go" ? "Ⅱ" : mode === "end" ? "↻" : "▶";
-    button.setAttribute(
-      "aria-label",
-      text[mode === "go" ? "Pause" : mode === "end" ? "Play again" : "Resume"],
-    );
+    const action = mode === "go" ? "pause" : mode === "end" ? "retry" : "play";
+    if (button.dataset.action !== action) {
+      button.dataset.action = action;
+      button.replaceChildren(icon(action));
+      button.setAttribute(
+        "aria-label",
+        text[
+          action === "pause"
+            ? "Pause"
+            : action === "retry"
+              ? "Play again"
+              : "Resume"
+        ],
+      );
+    }
     if (mode !== "go") {
       ctx.fillStyle = "#061612cf";
       ctx.fillRect(0, 485, 750, 95);
@@ -157,7 +168,7 @@ export function startGame(text, world, tint) {
         mode === "end"
           ? text[food ? "Game over" : "Victory"]
           : mode === "ready"
-            ? "← ↑ ↓ →    /    W A S D"
+            ? text.Controls + "   ·   W A S D"
             : text.Pause,
         375,
         542,
@@ -170,6 +181,16 @@ export function startGame(text, world, tint) {
     if (mode === "end") reset();
     mode = mode === "go" ? "pause" : "go";
   }
+  delete button.dataset.action;
+  dialog.querySelector("output").setAttribute("aria-label", text.Score);
+  dialog
+    .querySelectorAll("[data-key]")
+    .forEach((b, i) =>
+      b.setAttribute(
+        "aria-label",
+        text.Controls + " " + ["A", "W", "S", "D"][i],
+      ),
+    );
   reset();
   dialog.showModal();
   last = performance.now();

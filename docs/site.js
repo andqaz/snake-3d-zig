@@ -1,87 +1,165 @@
-/** Локализация сайта, переключение локаций и запуск браузерной партии. */
-import { startGame } from "./play.js";
+/** Главная страница ZIG. Синхронизирует язык, тему, галерею и выбранную сцену мини-игры. */
+import { startGame } from "./play.js?v=2";
+import { icon } from "./icons.js";
+import { atmosphere } from "./atmosphere.js";
+import { languages } from "./language.js";
+import { gallery } from "./gallery.js";
 const $ = (s) => document.querySelector(s);
 const dictionary = await fetch("i18n.json").then((r) => r.json());
-const select = $("select");
-const url = new URL(location.href);
-const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const colors = ["#bcf582", "#ffb374", "#a5e9ff", "#ffd181", "#ffe179"];
+const backgrounds = ["#061915", "#21120f", "#071923", "#26190c", "#1a1c0d"];
+const cycle = $("#cycle"),
+  hero = $(".hero"),
+  air = $("#air");
+const draw = atmosphere(air),
+  updateGallery = gallery(choose);
+const updateLanguage = languages(dictionary, (code) => {
+  language(code);
+  const url = new URL(location.href);
+  url.searchParams.set("lang", code);
+  history.replaceState(null, "", url);
+  try {
+    localStorage.setItem("zig-language", code);
+  } catch {
+    /* Ссылка сохраняет выбор, если хранилище недоступно. */
+  }
+});
+const duration = 10000;
 let locale,
   world = 0,
-  timer,
-  running = !reduced.matches;
-const colors = ["#c2f66e", "#ffb173", "#89e0ff", "#ffcf69", "#ffda79"];
-for (const [key, d] of Object.entries(dictionary))
-  select.add(new Option(d.name, key));
+  elapsed = 0,
+  time = 0,
+  last = 0,
+  frame,
+  running = !reduced.matches,
+  visible = true;
+const cards = colors.map((_, i) => {
+  const button = document.createElement("button"),
+    img = new Image(),
+    name = document.createElement("span");
+  img.src = "assets/hero" + i + ".webp";
+  img.alt = "";
+  button.append(img, name, icon("check"));
+  button.onclick = () => choose(i);
+  $("#cards").append(button);
+  return button;
+});
 for (const a of document.querySelectorAll("[data-file]")) {
   a.href =
     "https://github.com/andqaz/snake-3d-zig/releases/latest/download/" +
     a.dataset.file;
   a.dir = "ltr";
+  if (a.closest(".downloads")) a.prepend(icon("download"));
 }
-function habitat(i) {
-  world = (i + 5) % 5;
-  const picture = $("#vista");
-  picture.src = "assets/hero" + world + ".webp";
-  picture.classList.remove("live");
-  if (running) {
-    void picture.offsetWidth;
-    picture.classList.add("live");
+// Архитектуру выбирает посетитель. Не определяем процессор по строке браузера.
+const platforms = $(".platforms");
+function filterBuilds() {
+  const arm = $(".arch input:checked").value === "arm64";
+  for (const link of platforms.querySelectorAll("[data-file]")) {
+    link.hidden = arm !== /arm64|aarch64/i.test(link.dataset.file);
   }
-  $("#board").src = "assets/board" + world + ".webp";
-  $("#prev").setAttribute("aria-label", locale.worlds[(world + 4) % 5]);
-  $("#next").setAttribute("aria-label", locale.worlds[(world + 1) % 5]);
-  $("#board").alt = locale.worlds[world];
-  document.documentElement.style.setProperty("--accent", colors[world]);
-  $("#counter").textContent = "0" + (world + 1) + " / 05";
-  $("#current").textContent = locale.worlds[world];
-  [...$("#cards").children].forEach((b, j) =>
-    b.setAttribute("aria-pressed", j === world),
-  );
+}
+$(".arch").onchange = filterBuilds;
+filterBuilds();
+function habitat(i) {
+  const n = (i + 5) % 5;
+  if (n !== world) {
+    elapsed = 0;
+    world = n;
+    if (!reduced.matches) draw(world, time / 1000);
+    const image = cards[n].querySelector("img").cloneNode();
+    const scene = $("#landscape");
+    image
+      .decode()
+      .then(() => {
+        if (n !== world) return;
+        const previous = scene.lastElementChild;
+        scene.replaceChildren(previous, image);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => image.classList.add("active")),
+        );
+      })
+      .catch(() => {
+        if (n === world)
+          scene.lastElementChild.src = "assets/board" + n + ".webp";
+      });
+  }
+  const style = document.documentElement.style;
+  style.setProperty("--accent", colors[n]);
+  style.setProperty("--bg", backgrounds[n]);
+  $("#board").src = "assets/board" + n + ".webp";
+  $("#board").alt = locale.worlds[n];
+  $("#prev").setAttribute("aria-label", locale.worlds[(n + 4) % 5]);
+  $("#next").setAttribute("aria-label", locale.worlds[(n + 1) % 5]);
+  $("#current").textContent = locale.worlds[n];
+  cards.forEach((b, j) => {
+    b.setAttribute("aria-pressed", j === n);
+    b.querySelector("span").textContent = locale.worlds[j];
+  });
+  const strip = $("#cards"),
+    box = cards[n].getBoundingClientRect();
+  if (strip.scrollWidth > strip.clientWidth)
+    strip.scrollBy({
+      left: box.left + box.width / 2 - innerWidth / 2,
+      behavior: reduced.matches ? "instant" : "smooth",
+    });
+  updateGallery(n, locale);
+  progress();
+}
+function choose(i) {
+  habitat(i);
+  elapsed = 0;
+  progress();
+}
+function progress() {
+  $(".ring circle").style.strokeDashoffset = 1 - elapsed / duration;
+}
+function tick(now) {
+  frame = requestAnimationFrame(tick);
+  if (now - last < 32) return;
+  const delta = Math.min(80, now - last);
+  last = now;
+  elapsed += delta;
+  time += delta;
+  if (elapsed >= duration) habitat(world + 1);
+  if (!reduced.matches) draw(world, time / 1000);
+  progress();
+}
+function sync() {
+  cancelAnimationFrame(frame);
+  const active =
+    visible &&
+    running &&
+    !document.hidden &&
+    !$("dialog[open]") &&
+    $("#languages").hidden;
+  hero.classList.toggle("moving", active && !reduced.matches);
+  if (active) {
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
 }
 function rotate(on) {
   running = on;
-  clearInterval(timer);
-  if (on)
-    timer = setInterval(() => {
-      if (!document.hidden && !$("dialog").open && scrollY < innerHeight * 0.6)
-        habitat(world + 1);
-    }, 9000);
-  else $("#vista").classList.remove("live");
-  $("#cycle").textContent = on ? "Ⅱ" : "▶";
-  $("#cycle").setAttribute(
+  cycle.querySelector(".icon")?.remove();
+  cycle.append(icon(on ? "pause" : "play"));
+  cycle.setAttribute(
     "aria-label",
     on ? locale.pauseRotation : locale.resumeRotation,
   );
+  sync();
 }
 function language(code) {
-  select.value = code;
   locale = dictionary[code];
   document.documentElement.lang = code;
-  document.documentElement.dir = ["ar", "ur"].includes(code) ? "rtl" : "ltr";
-  document.querySelector('meta[name="description"]').content = locale.short;
+  document.dir = ["ar", "ur"].includes(code) ? "rtl" : "ltr";
+  $('meta[name="description"]').content = locale.short;
   $("#close").setAttribute("aria-label", locale.Back);
-  $("#pause").setAttribute("aria-label", locale.Pause);
-  select.setAttribute("aria-label", locale.Language);
   document
     .querySelectorAll("[data-t]")
-    .forEach((e) => (e.textContent = locale[e.dataset.t]));
-  $("#cards").replaceChildren(
-    ...locale.worlds.map((name, i) => {
-      const button = document.createElement("button"),
-        img = new Image(),
-        title = document.createElement("span");
-      img.src = "assets/hero" + i + ".webp";
-      img.alt = "";
-      title.textContent = name;
-      button.append(img, title);
-      button.onclick = () => {
-        rotate(false);
-        habitat(i);
-        $("#top").scrollIntoView();
-      };
-      return button;
-    }),
-  );
+    .forEach((el) => (el.textContent = locale[el.dataset.t]));
+  updateLanguage(code);
   habitat(world);
   rotate(running);
 }
@@ -93,30 +171,40 @@ try {
 }
 language(
   [
-    url.searchParams.get("lang"),
+    new URL(location.href).searchParams.get("lang"),
     stored,
     ...navigator.languages.map((x) => x.split("-")[0]),
     "en",
   ].find((k) => Object.hasOwn(dictionary, k)),
 );
-select.onchange = () => {
-  language(select.value);
-  url.searchParams.set("lang", select.value);
-  url.hash = location.hash;
-  history.replaceState(null, "", url);
-  try {
-    localStorage.setItem("zig-language", select.value);
-  } catch {
-    /* Выбор остаётся в ссылке. */
+$("#prev").onclick = () => choose(world - 1);
+$("#next").onclick = () => choose(world + 1);
+cycle.onclick = () => rotate(!running);
+$("#start").onclick = () => startGame(locale, world, colors[world]);
+hero.onpointermove = (e) => {
+  if (running && !reduced.matches && e.pointerType === "mouse") {
+    hero.style.setProperty("--x", (e.clientX / innerWidth - 0.5) * 16 + "px");
+    hero.style.setProperty("--y", (e.clientY / innerHeight - 0.5) * 12 + "px");
   }
 };
-$("#prev").onclick = () => {
-  rotate(false);
-  habitat(world - 1);
-};
-$("#next").onclick = () => {
-  rotate(false);
-  habitat(world + 1);
-};
-$("#cycle").onclick = () => rotate(!running);
-$("#start").onclick = () => startGame(locale, world, colors[world]);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  sync();
+}).observe(hero);
+const observer = new MutationObserver(sync);
+document
+  .querySelectorAll("dialog,#languages")
+  .forEach((el) =>
+    observer.observe(el, { attributeFilter: ["open", "hidden"] }),
+  );
+document.addEventListener("visibilitychange", sync);
+reduced.onchange = () => rotate(!reduced.matches);
+const reveal = new IntersectionObserver((entries) =>
+  entries.forEach((e) => {
+    if (e.isIntersecting) {
+      e.target.classList.add("shown");
+      reveal.unobserve(e.target);
+    }
+  }),
+);
+document.querySelectorAll(".block").forEach((el) => reveal.observe(el));
