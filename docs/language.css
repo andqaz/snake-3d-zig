@@ -1,0 +1,162 @@
+/* Выбор языка в шапке ZIG. Поле и панель используют цвета текущего мира из site.js. */
+.language {
+  --surface: color-mix(in srgb, var(--bg), var(--accent) 9%);
+  --stroke: color-mix(in srgb, var(--bg), var(--accent) 40%);
+  --ink: color-mix(in srgb, white, var(--accent) 20%);
+  --highlight: color-mix(in srgb, var(--bg), var(--accent) 19%);
+  position: relative;
+  width: min(222px, 56vw);
+  flex: none;
+  font-size: 16px;
+}
+.language .icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+#language {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px 8px 44px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  font: inherit;
+  color: var(--ink);
+  background: linear-gradient(var(--surface), var(--bg));
+  background-color: var(--bg);
+  box-shadow: inset 0 1px #ffffff12, 0 5px 14px #0003;
+  cursor: pointer;
+}
+#language:hover,
+#language:focus-visible {
+  border-color: var(--accent);
+  outline-color: var(--accent);
+}
+#language option {
+  background: var(--bg);
+  color: var(--ink);
+}
+#language option:checked {
+  background: var(--highlight);
+  color: var(--accent);
+}
+
+/* Там, где браузер поддерживает оформление панели, сохраняем семантику и навигацию select. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  #language,
+  #language::picker(select) {
+    appearance: base-select;
+  }
+  #language {
+    align-items: center;
+  }
+  #language::picker-icon {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    margin: 0 4px 4px auto;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform 180ms;
+  }
+  #language:open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  #language:open::picker-icon {
+    transform: translateY(4px) rotate(225deg);
+  }
+  #language::picker(select) {
+    /* Нечётное число целых строк оставляет выбранный язык в центре при открытии. */
+    --line-height: 38px;
+    --rows: 11;
+    box-sizing: border-box;
+    width: anchor-size(width);
+    max-height: min(calc(var(--rows) * var(--line-height) + 12px), 100dvh - 96px);
+    margin-top: 6px;
+    padding: 5px;
+    border-radius: 13px;
+    border: 1px solid var(--stroke);
+    background: linear-gradient(var(--surface), var(--bg) 85%);
+    color: var(--ink);
+    font: inherit;
+    box-shadow: 0 15px 36px #0008, inset 0 1px #ffffff12;
+    scrollbar-width: thin;
+    scrollbar-color: var(--stroke) transparent;
+    overscroll-behavior: contain;
+    overflow-y: auto;
+    scroll-padding-block: 5px;
+    scroll-snap-type: y proximity;
+  }
+  #language option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    min-height: 38px;
+    scroll-snap-align: start;
+    padding: 6px 10px;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #language option::checkmark {
+    order: 1;
+    color: var(--accent);
+  }
+  #language option:hover,
+  #language option:focus-visible {
+    background: var(--highlight);
+    color: var(--ink);
+    outline-offset: -2px;
+    outline-color: var(--accent);
+  }
+  #language option:checked {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 650;
+  }
+  #language option:checked::checkmark {
+    color: currentColor;
+  }
+}
+@media (max-width: 990px) {
+  .language {
+    font-size: 14px;
+  }
+  #language {
+    padding: 6px 8px 6px 36px;
+    min-height: 40px;
+  }
+  .language .icon {
+    left: 10px;
+  }
+  #language option {
+    min-height: 42px;
+    padding-inline: 6px;
+  }
+  #language::picker(select) {
+    --line-height: 42px;
+    --rows: 9;
+  }
+}
+@media (max-height: 525px) {
+  #language::picker(select) {
+    --rows: 7;
+  }
+}
+@media (max-height: 401px) {
+  #language::picker(select) {
+    --rows: 5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #language::picker-icon {
+    transition: none;
+  }
+}
