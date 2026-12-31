@@ -84,7 +84,7 @@ a:hover {
 header,
 nav,
 .brand,
-#language,
+.language,
 .actions,
 .actions > *,
 .picker,
@@ -106,6 +106,7 @@ footer {
   justify-content: space-between;
 }
 header {
+  direction: ltr;
   position: absolute;
   inset: 0 0 auto;
   z-index: 5;
@@ -142,80 +143,28 @@ nav a:hover:after {
   transform: scaleX(1);
 }
 .language {
-  position: relative;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #bee3ce55;
+  border-radius: 12px;
+  background: var(--glass);
+  cursor: pointer;
 }
-#language {
-  min-width: 186px;
-  min-height: 44px;
-  padding: 8px 14px;
-  gap: 11px;
-  font-weight: 600;
-  font-size: 15px;
-  backdrop-filter: blur(14px);
-  border-color: #bee3ce55;
-}
-#language > .icon,
-#languages .icon,
+.language .icon,
 h3 .icon {
   color: var(--accent);
 }
-#language i {
-  margin-inline-start: auto;
-  transition: transform 0.3s;
-}
-#language[aria-expanded="true"] i {
-  transform: rotate(180deg);
-}
-#languages {
-  position: absolute;
-  inset-inline-end: 0;
-  top: calc(100% + 9px);
-  width: min(290px, 88vw);
-  max-height: min(430px, 65svh);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #829e83 transparent;
-  padding: 7px;
-  border: 1px solid #bddac65c;
-  border-radius: 16px;
-  background: linear-gradient(140deg, #17342efc, #061713fa);
-  box-shadow: 0 24px 60px #0009;
-  animation: enter 0.22s ease-out;
-}
-#languages button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  text-align: start;
-  padding: 9px 12px;
-  border: none;
-  box-shadow: none;
-  background: none;
-  border-radius: 9px;
-  outline-offset: -2px;
-}
-#languages button:hover,
-#languages button:focus-visible {
-  background: #ffffff12;
-}
-#languages button[aria-selected="true"] {
-  background: #dcffa71f;
-  color: var(--accent);
-}
-#languages button small {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+.language .icon {
   width: 22px;
-  color: #a1bfb1;
+  height: 22px;
 }
-#languages .icon {
-  margin-inline-start: auto;
-  width: 18px;
-}
-#languages [aria-selected="false"] .icon {
-  visibility: hidden;
+#language {
+  max-width: 39vw;
+  color: white;
+  background: #081f1e;
+  font: inherit;
+  border: none;
+  cursor: pointer;
 }
 .block {
   padding: clamp(38px, 5vw, 86px) 6vw;
@@ -521,10 +470,9 @@ dialog::backdrop {
   .brand img {
     width: 40px;
   }
-  #language {
-    min-width: 145px;
+  .language {
+    padding: 6px 9px;
     font-size: 14px;
-    min-height: 40px;
   }
   .split,
   .platforms {

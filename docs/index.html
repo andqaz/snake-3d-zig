@@ -16,10 +16,10 @@
       content="https://andqaz.github.io/snake-3d-zig/assets/hero0.webp"
     />
     <link rel="icon" href="assets/zig.png" />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
     <link rel="stylesheet" href="hero.css?v=3" />
     <link rel="preload" href="assets/hero0.webp" as="image" />
-    <script type="module" src="site.js?v=3"></script>
+    <script type="module" src="site.js?v=4"></script>
   </head>
   <body>
     <header>
@@ -31,18 +31,11 @@
         ><a href="#worlds" data-t="worldHeading"></a
         ><a href="#systems" data-t="requirements"></a>
       </nav>
-      <div class="language">
-        <button
-          id="language"
-          aria-haspopup="listbox"
-          aria-controls="languages"
-          aria-expanded="false"
-          data-icon="globe"
-        >
-          <span></span><i data-icon="down"></i>
-        </button>
-        <div role="listbox" id="languages" hidden></div>
-      </div>
+      <label class="language" data-icon="globe">
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+        </select>
+      </label>
     </header>
     <main id="top">
       <section class="hero">

@@ -1,7 +1,7 @@
 /** Главная страница ZIG. Синхронизирует язык, тему, галерею и ссылку на выбранный мир Unreal. */
 import { icon } from "./icons.js";
 import { atmosphere } from "./atmosphere.js";
-import { languages } from "./language.js";
+import { languages } from "./language.js?v=4";
 import { gallery } from "./gallery.js";
 const $ = (s) => document.querySelector(s);
 const dictionary = await fetch("i18n.json").then((r) => r.json());
@@ -119,11 +119,18 @@ function choose(i) {
 function progress() {
   $(".ring circle").style.strokeDashoffset = 1 - elapsed / duration;
 }
+const select = $("#language");
+const supportsOpen = CSS.supports("selector(select:open)");
+function languagePickerOpen() {
+  return supportsOpen && select.matches(":open");
+}
 function tick(now) {
   frame = requestAnimationFrame(tick);
   if (now - last < 32) return;
   const delta = Math.min(80, now - last);
   last = now;
+  // Нативное меню не перекрывает обработчики страницы. Не меняем выбранный мир при чтении списка.
+  if (languagePickerOpen()) return;
   elapsed += delta;
   time += delta;
   if (elapsed >= duration) habitat(world + 1);
@@ -136,8 +143,7 @@ function sync() {
     visible &&
     running &&
     !document.hidden &&
-    !$("dialog[open]") &&
-    $("#languages").hidden;
+    !$("dialog[open]");
   hero.classList.toggle("moving", active && !reduced.matches);
   if (active) {
     last = performance.now();
@@ -194,11 +200,7 @@ new IntersectionObserver(([entry]) => {
   sync();
 }).observe(hero);
 const observer = new MutationObserver(sync);
-document
-  .querySelectorAll("dialog,#languages")
-  .forEach((el) =>
-    observer.observe(el, { attributeFilter: ["open", "hidden"] }),
-  );
+observer.observe($("#viewer"), { attributeFilter: ["open"] });
 document.addEventListener("visibilitychange", sync);
 reduced.onchange = () => rotate(!reduced.matches);
 const reveal = new IntersectionObserver((entries) =>
