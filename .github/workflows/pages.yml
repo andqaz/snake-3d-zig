@@ -39,6 +39,16 @@ jobs:
           test -f docs/play/index.html
           test -f docs/play/sw.js
           test -f docs/play/Snake/Binaries/Wasm/Snake-Wasm-Shipping.wasm
+      - name: Enable Microsoft Store when the public listing is available
+        run: |
+          product=$(sed -n 's/.*data-product="\([A-Z0-9]*\)".*/\1/p' docs/index.html)
+          if [[ "$product" =~ ^[A-Z0-9]{12}$ ]]; then
+            url="https://apps.microsoft.com/detail/$product"
+            if curl -fsSL --max-time 15 -A "Mozilla/5.0" "$url" -o "$RUNNER_TEMP/zig-store.html" &&
+               grep -qi '<title>.*Snake 3D: ZIG' "$RUNNER_TEMP/zig-store.html"; then
+              sed -i "/data-product=\"$product\"/s|aria-disabled=\"true\"|href=\"$url\"|" docs/index.html
+            fi
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs

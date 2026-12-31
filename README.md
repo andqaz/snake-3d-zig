@@ -20,7 +20,8 @@ Choose the archive matching your CPU. Verify it against SHA256SUMS.txt and extra
 
 - Windows x64 or ARM64 with DirectX 12 — run `Snake.exe`.
 - Linux x64 or ARM64 with Vulkan — run `./ZIG/Snake.sh`. For ARM64 use Ubuntu 24.04 or a compatible system with glibc 2.38 or later.
-- Ubuntu — use the matching DEB package with `sudo apt install ./ZIG-Ubuntu-amd64.deb` or `sudo apt install ./ZIG-Ubuntu-arm64.deb`.
+- Flatpak — download the x64 or ARM64 bundle from [Releases](https://github.com/andqaz/snake-3d-zig/releases/latest). Run `flatpak install --user ./ZIG-Linux-x86_64.flatpak` (ARM64 uses `ZIG-Linux-aarch64.flatpak`), then `flatpak run io.github.andqaz.Snake3DZig`. Flatpak fetches the Freedesktop 26.08 runtime from Flathub if needed.
+- Ubuntu — install from [Ubuntu App Center](https://snapcraft.io/snake-3d-zig) or use the matching DEB package with `sudo apt install ./ZIG-Ubuntu-amd64.deb` or `sudo apt install ./ZIG-Ubuntu-arm64.deb`.
 
 Steer with the arrow keys, WASD or a controller. [Play in your browser](https://andqaz.github.io/snake-3d-zig/play/) with the same Unreal project compiled to WebAssembly. The experimental UE 5.9 WebGPU renderer needs a compatible browser and GPU with BC texture compression. It does not support hardware ray tracing. On touchscreens, swipe to steer and tap to pause.
 
@@ -38,6 +39,8 @@ python Tools/native/package.py Win64
 ```
 
 For Windows ARM64 run `Tools\native\launcher.cmd` and use the WinARM64 target for both commands. For Linux use Linux or LinuxArm64 and provide the matching multi-architecture SDK with `-LinuxSDK`. On Ubuntu, pass the resulting tar.gz, a 256 px PNG icon and the version to `bash Tools/native/ubuntu.sh`. Then pass the DEB and icon to `sh Tools/snap/pack.sh`.
+
+For Flatpak, run `bash Tools/native/flatpak.sh ZIG-Linux-x86_64.tar.gz docs/assets/zig.png` on Linux with Flatpak 1.16 or newer. Use the aarch64 archive for ARM64.
 
 ### WebGPU
 

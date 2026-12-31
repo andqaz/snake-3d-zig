@@ -180,7 +180,7 @@ h3 .icon {
     opacity: 0;
   }
 }
-.block small {
+.block > small {
   color: var(--gold);
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -337,8 +337,57 @@ kbd {
 .arch input:hover:not(:checked) + span {
   background: #ffffff16;
 }
+/* Каналы установки используют общий переключатель архитектуры с архивами. */
+.installers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.store {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 18px;
+  min-height: 72px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(115deg, var(--tint), #07181699);
+  box-shadow: inset 0 1px #ffffff0c, 0 6px 15px #0002;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.microsoft { --tint: #253a43; }
+.ubuntu { --tint: #532a1d; }
+.flatpak { --tint: #143a55; }
+.store > svg {
+  width: 34px;
+  flex: none;
+}
+.store i {
+  margin-left: auto;
+  color: var(--gold);
+}
+.store small {
+  display: none;
+}
+.store[aria-disabled] {
+  cursor: default;
+  color: #c9d5d3;
+}
+.store[aria-disabled] small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.store[aria-disabled] i,
+.store[hidden],
 .downloads a[hidden] {
   display: none;
+}
+.store[href]:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
 }
 .downloads a:not([hidden]) {
   animation: enter 0.32s;

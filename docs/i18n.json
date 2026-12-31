@@ -35,7 +35,8 @@
     "Victory": "Victory",
     "Game over": "Game over",
     "Play again": "Play again",
-    "Score": "Score"
+    "Score": "Score",
+    "notAvailable": "Not yet available"
   },
   "zh": {
     "name": "简体中文",
@@ -67,7 +68,8 @@
     "Victory": "胜利",
     "Game over": "游戏结束",
     "Play again": "再玩一次",
-    "Score": "分数"
+    "Score": "分数",
+    "notAvailable": "暂不可用"
   },
   "hi": {
     "name": "हिन्दी",
@@ -99,7 +101,8 @@
     "Victory": "जीत",
     "Game over": "खेल समाप्त",
     "Play again": "फिर खेलें",
-    "Score": "अंक"
+    "Score": "अंक",
+    "notAvailable": "अभी उपलब्ध नहीं है"
   },
   "es": {
     "name": "Español",
@@ -137,7 +140,8 @@
     "Victory": "Victoria",
     "Game over": "Fin del juego",
     "Play again": "Volver a jugar",
-    "Score": "Puntos"
+    "Score": "Puntos",
+    "notAvailable": "Aún no disponible"
   },
   "ar": {
     "name": "العربية",
@@ -175,7 +179,8 @@
     "Victory": "فوز",
     "Game over": "انتهت اللعبة",
     "Play again": "العب مجددًا",
-    "Score": "النقاط"
+    "Score": "النقاط",
+    "notAvailable": "غير متاح بعد"
   },
   "fr": {
     "name": "Français",
@@ -213,7 +218,8 @@
     "Victory": "Victoire",
     "Game over": "Partie terminée",
     "Play again": "Rejouer",
-    "Score": "Score"
+    "Score": "Score",
+    "notAvailable": "Pas encore disponible"
   },
   "bn": {
     "name": "বাংলা",
@@ -251,7 +257,8 @@
     "Victory": "জয়",
     "Game over": "খেলা শেষ",
     "Play again": "আবার খেলুন",
-    "Score": "স্কোর"
+    "Score": "স্কোর",
+    "notAvailable": "এখনও উপলব্ধ নয়"
   },
   "pt": {
     "name": "Português",
@@ -289,7 +296,8 @@
     "Victory": "Vitória",
     "Game over": "Fim de jogo",
     "Play again": "Jogar de novo",
-    "Score": "Pontos"
+    "Score": "Pontos",
+    "notAvailable": "Ainda não disponível"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -327,7 +335,8 @@
     "Victory": "Menang",
     "Game over": "Permainan berakhir",
     "Play again": "Main lagi",
-    "Score": "Skor"
+    "Score": "Skor",
+    "notAvailable": "Belum tersedia"
   },
   "ur": {
     "name": "اردو",
@@ -365,7 +374,8 @@
     "Victory": "فتح",
     "Game over": "کھیل ختم",
     "Play again": "پھر کھیلیں",
-    "Score": "اسکور"
+    "Score": "اسکور",
+    "notAvailable": "ابھی دستیاب نہیں"
   },
   "ru": {
     "name": "Русский",
@@ -403,7 +413,8 @@
     "Victory": "Победа",
     "Game over": "Игра окончена",
     "Play again": "Ещё раз",
-    "Score": "Счёт"
+    "Score": "Счёт",
+    "notAvailable": "Пока недоступно"
   },
   "de": {
     "name": "Deutsch",
@@ -441,7 +452,8 @@
     "Victory": "Sieg",
     "Game over": "Spiel vorbei",
     "Play again": "Nochmal",
-    "Score": "Punkte"
+    "Score": "Punkte",
+    "notAvailable": "Noch nicht verfügbar"
   },
   "ja": {
     "name": "日本語",
@@ -479,7 +491,8 @@
     "Victory": "勝利",
     "Game over": "ゲームオーバー",
     "Play again": "もう一度",
-    "Score": "スコア"
+    "Score": "スコア",
+    "notAvailable": "現在利用できません"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -517,7 +530,8 @@
     "Victory": "Chiến thắng",
     "Game over": "Kết thúc",
     "Play again": "Chơi lại",
-    "Score": "Điểm"
+    "Score": "Điểm",
+    "notAvailable": "Chưa khả dụng"
   },
   "sw": {
     "name": "Kiswahili",
@@ -555,7 +569,8 @@
     "Victory": "Ushindi",
     "Game over": "Mchezo umeisha",
     "Play again": "Cheza tena",
-    "Score": "Alama"
+    "Score": "Alama",
+    "notAvailable": "Bado haipatikani"
   },
   "tr": {
     "name": "Türkçe",
@@ -593,7 +608,8 @@
     "Victory": "Zafer",
     "Game over": "Oyun bitti",
     "Play again": "Tekrar oyna",
-    "Score": "Puan"
+    "Score": "Puan",
+    "notAvailable": "Henüz kullanılamıyor"
   },
   "ko": {
     "name": "한국어",
@@ -631,7 +647,8 @@
     "Victory": "승리",
     "Game over": "게임 종료",
     "Play again": "다시 하기",
-    "Score": "점수"
+    "Score": "점수",
+    "notAvailable": "아직 이용할 수 없음"
   },
   "it": {
     "name": "Italiano",
@@ -669,7 +686,8 @@
     "Victory": "Vittoria",
     "Game over": "Partita finita",
     "Play again": "Rigioca",
-    "Score": "Punti"
+    "Score": "Punti",
+    "notAvailable": "Non ancora disponibile"
   },
   "pl": {
     "name": "Polski",
@@ -707,7 +725,8 @@
     "Victory": "Zwycięstwo",
     "Game over": "Koniec gry",
     "Play again": "Zagraj ponownie",
-    "Score": "Punkty"
+    "Score": "Punkty",
+    "notAvailable": "Jeszcze niedostępne"
   },
   "uk": {
     "name": "Українська",
@@ -745,7 +764,8 @@
     "Victory": "Перемога",
     "Game over": "Гру завершено",
     "Play again": "Зіграти ще",
-    "Score": "Рахунок"
+    "Score": "Рахунок",
+    "notAvailable": "Поки недоступно"
   },
   "kk": {
     "name": "Қазақша",
@@ -783,6 +803,7 @@
     "Victory": "Жеңіс",
     "Game over": "Ойын аяқталды",
     "Play again": "Қайта ойнау",
-    "Score": "Ұпай"
+    "Score": "Ұпай",
+    "notAvailable": "Әзірге қолжетімсіз"
   }
 }
