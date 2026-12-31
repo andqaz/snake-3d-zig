@@ -66,6 +66,18 @@ def collect(target: str) -> dict[Path, Path]:
             ".sym",
         }:
             continue
+        if target.startswith("Linux") and ".so" in path.suffixes:
+            with path.open("rb") as stream:
+                elf = stream.read(20)
+            machine = int.from_bytes(elf[18:], "little")
+            # В комплекте UE резервный загрузчик Vulkan только для x64.
+            # На ARM64 движок сначала открывает системную libvulkan.so.1.
+            if target == "LinuxArm64" and path.name == "libvulkan.so" and machine == 62:
+                continue
+            if elf[:4] != b"\x7fELF" or machine != (
+                183 if target == "LinuxArm64" else 62
+            ):
+                raise ValueError(f"Неверная архитектура {rel}")
         files[rel] = path
     files[Path("LICENSE.md")] = ROOT / "LICENSE.md"
     print(target, game.relative_to(root), len(files), flush=True)
