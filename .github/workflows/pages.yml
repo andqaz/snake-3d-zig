@@ -1,5 +1,5 @@
-# Собирает сайт и проверенную поставку Unreal в одном артефакте Pages.
-# В репозитории остаются только исходники, крупные файлы публикуются через Releases.
+# РЎРѕР±РёСЂР°РµС‚ СЃР°Р№С‚ Рё РїСЂРѕРІРµСЂРµРЅРЅСѓСЋ РїРѕСЃС‚Р°РІРєСѓ Unreal РІ РѕРґРЅРѕРј Р°СЂС‚РµС„Р°РєС‚Рµ Pages.
+# Р’ СЂРµРїРѕР·РёС‚РѕСЂРёРё РѕСЃС‚Р°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РёСЃС…РѕРґРЅРёРєРё, РєСЂСѓРїРЅС‹Рµ С„Р°Р№Р»С‹ РїСѓР±Р»РёРєСѓСЋС‚СЃСЏ С‡РµСЂРµР· Releases.
 name: Publish ZIG
 on:
   push:
@@ -17,7 +17,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub requires push access to read draft assets. No checkout or project code runs in this job.
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the private draft web build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.0.3 --repo "$GITHUB_REPOSITORY" --pattern ZIG-WebGPU.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-preview
+          path: ZIG-WebGPU.zip
+          retention-days: 1
+          compression-level: 0
   publish:
+    needs: preview
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -29,12 +46,11 @@ jobs:
           sparse-checkout: |
             docs
             Tools/web
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-preview
       - name: Verify and stage the Unreal WebGPU build
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          # Pin the web preview independently of the latest desktop release.
-          gh api "repos/$GITHUB_REPOSITORY/releases/assets/985244008" -H "Accept: application/octet-stream" > ZIG-WebGPU.zip
           sha256sum --check Tools/web/SHA256SUMS
           unzip -q ZIG-WebGPU.zip -d docs/play
           test -f docs/play/index.html
