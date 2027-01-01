@@ -1,4 +1,4 @@
-"""Готовит проверяемые блоки Wasm для Edge на iOS при развёртывании GitHub Pages.
+"""Готовит проверяемые блоки игры на iOS при развёртывании GitHub Pages.
 
 Дорабатывает только распакованный загрузчик Unreal. Исходные бинарники
 и архив релиза остаются неизменными.
@@ -20,10 +20,8 @@ def replace_once(source: str, old: str, new: str) -> str:
     return source.replace(old, new)
 
 
-def prepare(root: Path) -> None:
-    """Проверяет модуль и добавляет в шаблон отдельный путь его загрузки на iOS."""
-    files = json.loads((root / "wasm-cache.json").read_text(encoding="utf8"))
-    (module,) = [item for item in files if item["url"].endswith(".wasm")]
+def pack(root: Path, module: dict) -> dict:
+    """Разбивает файл на части и сверяет итог с манифестом Unreal."""
     binary = root / module["url"]
     target = root / "edge"
     target.mkdir(exist_ok=True)
@@ -43,10 +41,34 @@ def prepare(root: Path) -> None:
         or binary.stat().st_size != module["size"]
     ):
         raise ValueError("Module does not match the Unreal manifest")
-    manifest = {"sha1": module["sha1"], "size": module["size"], "blocks": blocks}
-    helper = Path(__file__).with_name("edge-ios.js").read_text(encoding="utf8")
+    return {**module, "blocks": blocks}
+
+
+def prepare(root: Path) -> None:
+    """Готовит обработчик данных и загрузчик для одной и той же сборки."""
+    files = json.loads((root / "wasm-cache.json").read_text(encoding="utf8"))
+    (module,) = [item for item in files if item["url"].endswith(".wasm")]
+    manifest = pack(root, module)
+    assets = [pack(root, item) for item in files if item is not module]
+    source = Path(__file__).parent
+    common = (source / "edge-block.js").read_text(encoding="utf-8-sig") + "\n"
+    worker = common + (source / "edge-worker.js").read_text(encoding="utf-8-sig")
+    worker = replace_once(worker, "__ZIG_ASSETS__", json.dumps(assets)).encode()
+    worker_name = "zig-ios-sw-" + hashlib.sha256(worker).hexdigest()[:16] + ".js"
+    (root / worker_name).write_bytes(worker)
+    helper = common + (source / "edge-ios.js").read_text(encoding="utf-8-sig")
     helper = replace_once(helper, "__ZIG_PARTS__", json.dumps(manifest))
     loader = (root / "wasm-loader.js").read_text(encoding="utf8")
+    loader = replace_once(
+        loader,
+        "function swUrl() {",
+        "function swUrl() {\n  if (zigIOS()) return '" + worker_name + "?isolate=1';",
+    )
+    loader = replace_once(
+        loader,
+        "swScope = registration.scope;",
+        "swScope = registration.scope;\n        if (zigIOS()) await zigWaitForWorker(registration);",
+    )
     loader = replace_once(
         loader,
         "const splitFiles = files.filter(",
@@ -76,7 +98,8 @@ def prepare(root: Path) -> None:
     if (edgeModule) edgeProgress = loaded => reportProgress({
       url: new URL(edgeModule.url, location.href).href, loaded
     });
-    function reportProgress(data) {""",
+    function reportProgress(data) {
+      zigProgress?.();""",
     )
     loader = replace_once(
         loader, "    });\n  }\n  progress(cached ?", "    }\n  }\n  progress(cached ?"
@@ -94,7 +117,7 @@ def prepare(root: Path) -> None:
         page.read_text(encoding="utf8"), 'src="wasm-loader.js"', f'src="{name}"'
     )
     page.write_text(html, encoding="utf8")
-    print(name, len(blocks), sum(b["packed"] for b in blocks))
+    print(name, worker_name, len(assets))
 
 
 if __name__ == "__main__":

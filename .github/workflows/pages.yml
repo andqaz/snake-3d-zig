@@ -53,8 +53,10 @@ jobs:
         run: |
           sha256sum --check Tools/web/SHA256SUMS
           unzip -q ZIG-WebGPU.zip -d docs/play
+          node --test Tools/web/edge.test.mjs
           python3 Tools/web/edge_ios.py docs/play
           node --check docs/play/zig-loader-*.js
+          node --check docs/play/zig-ios-sw-*.js
           test -f docs/play/index.html
           test -f docs/play/sw.js
           test -f docs/play/Snake/Binaries/Wasm/Snake-Wasm-Shipping.wasm
