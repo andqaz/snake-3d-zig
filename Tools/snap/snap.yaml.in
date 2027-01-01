@@ -15,9 +15,9 @@ description: |
   Pick your speed and camera, set the weather and watch the day turn to night.
   Play offline in 21 languages with local scores and controller support.
 
-  1.0.2
-  New Game remembers your settings. Fruit changes places and a second fruit appears from time to time. Every 10 fruits, collect a heart to shorten your snake by two segments. Optional bombs scatter colorful wrappers. Fireworks now have sound.
-  Automatic weather changes between rounds. Fruit stays put as you approach, and pausing freezes its timer.
+  1.0.3
+  Swipe to turn and tap to navigate menus. A brief delay lets you avoid a collision. A clock appears every 12 speed increases and slows the snake by two levels.
+  Larger controls and a better view of the board on phones. Safari and Edge on iPhone can recover from stalled loads and damaged cached files.
   Release notes in 21 languages https://andqaz.github.io/snake-3d-zig/#changes
 apps:
   snake-3d-zig:

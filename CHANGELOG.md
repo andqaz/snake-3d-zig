@@ -1,3 +1,277 @@
+## Snake 3D: ZIG 1.0.3
+
+**What’s new**
+
+Swipe to turn and tap to navigate menus. A brief delay lets you avoid a collision. A clock appears every 12 speed increases and slows the snake by two levels.
+
+**Fixes**
+
+Larger controls and a better view of the board on phones. Safari and Edge on iPhone can recover from stalled loads and damaged cached files.
+
+<details>
+<summary>简体中文</summary>
+
+**新增内容**
+
+滑动转向，轻触选择菜单项。碰撞前有短暂的转向时间。每加速 12 次就会出现一个时钟，拾取后速度降低两级。
+
+**问题修复**
+
+手机上的按钮更大，棋盘视野更好。iPhone 上的 Safari 和 Edge 可在加载卡住时重试，并重新下载损坏的缓存文件。
+
+</details>
+
+<details>
+<summary>हिन्दी</summary>
+
+**नया क्या है**
+
+मुड़ने के लिए स्वाइप करें और मेन्यू में विकल्प चुनने के लिए टैप करें। टक्कर से बचने के लिए थोड़ा समय मिलता है। हर 12 बार गति बढ़ने पर एक घड़ी आती है। इसे लेने पर गति दो स्तर घट जाती है।
+
+**सुधार**
+
+फ़ोन पर बटन बड़े किए और खेल का मैदान बेहतर दिखता है। iPhone पर Safari और Edge में लोडिंग रुकने पर दोबारा कोशिश होती है और खराब कैश फ़ाइलें फिर से डाउनलोड होती हैं।
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+**Novedades**
+
+Desliza para girar y toca las opciones del menú. Tienes un instante para evitar un choque. Cada 12 aceleraciones aparece un reloj que reduce la velocidad dos niveles al recogerlo.
+
+**Correcciones**
+
+Botones más grandes y mejor vista del tablero en móviles. Safari y Edge en iPhone pueden reanudar la carga si se bloquea y recuperar archivos dañados de la caché.
+
+</details>
+
+<details>
+<summary>العربية</summary>
+
+**ما الجديد**
+
+اسحب لتغيير الاتجاه واضغط لاختيار عناصر القائمة. لديك مهلة قصيرة لتفادي الاصطدام. تظهر ساعة بعد كل 12 زيادة في السرعة، وعند التقاطها تنخفض السرعة بمستويين.
+
+**الإصلاحات**
+
+كبّرنا الأزرار وحسّنا رؤية الملعب على الهواتف. يمكن لمتصفحي Safari وEdge على iPhone إعادة محاولة التحميل عند توقفه واستبدال ملفات التخزين المؤقت التالفة.
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+**Nouveautés**
+
+Balayez pour tourner et touchez les options du menu. Un bref délai permet d’éviter une collision. Toutes les 12 accélérations, une horloge apparaît. Ramassez-la pour ralentir de deux niveaux.
+
+**Correctifs**
+
+Boutons agrandis et plateau plus visible sur téléphone. Sur iPhone, Safari et Edge peuvent reprendre un chargement bloqué et remplacer les fichiers en cache endommagés.
+
+</details>
+
+<details>
+<summary>বাংলা</summary>
+
+**নতুন কী আছে**
+
+দিক বদলাতে সোয়াইপ করুন আর মেনুতে বেছে নিতে ট্যাপ করুন। ধাক্কা এড়ানোর জন্য একটু সময় পাবেন। প্রতি ১২ বার গতি বাড়লে একটি ঘড়ি আসে। এটি নিলে গতি দুই ধাপ কমে।
+
+**সংশোধন**
+
+ফোনে বোতাম বড় করা হয়েছে এবং মাঠ আরও ভালো দেখা যায়। iPhone-এ Safari ও Edge লোডিং আটকে গেলে আবার চেষ্টা করে এবং নষ্ট ক্যাশ ফাইল নতুন করে ডাউনলোড করে।
+
+</details>
+
+<details>
+<summary>Português</summary>
+
+**Novidades**
+
+Deslize para virar e toque nas opções do menu. Há um instante para evitar colisões. A cada 12 acelerações surge um relógio que reduz a velocidade em dois níveis ao ser coletado.
+
+**Correções**
+
+Botões maiores e melhor visão do tabuleiro no celular. No iPhone, Safari e Edge podem retomar o carregamento travado e substituir arquivos de cache danificados.
+
+</details>
+
+<details>
+<summary>Bahasa Indonesia</summary>
+
+**Yang baru**
+
+Geser untuk berbelok dan ketuk untuk memilih menu. Ada jeda singkat untuk menghindari tabrakan. Setiap 12 kali kecepatan naik, muncul jam yang menurunkan kecepatan dua tingkat saat diambil.
+
+**Perbaikan**
+
+Tombol lebih besar dan arena lebih jelas di ponsel. Safari dan Edge di iPhone dapat mengulang pemuatan yang macet dan mengganti berkas cache yang rusak.
+
+</details>
+
+<details>
+<summary>اردو</summary>
+
+**نیا کیا ہے**
+
+موڑنے کے لیے سوائپ کریں اور مینو میں انتخاب کے لیے ٹیپ کریں۔ ٹکر سے بچنے کے لیے تھوڑا وقت ملتا ہے۔ ہر 12 بار رفتار بڑھنے پر ایک گھڑی آتی ہے۔ اسے لینے سے رفتار دو درجے کم ہوتی ہے۔
+
+**درستگیاں**
+
+فون پر بٹن بڑے کیے گئے ہیں اور میدان بہتر نظر آتا ہے۔ iPhone پر Safari اور Edge لوڈنگ رکنے پر دوبارہ کوشش کرتے ہیں اور خراب کیش فائلیں دوبارہ ڈاؤن لوڈ کرتے ہیں۔
+
+</details>
+
+<details>
+<summary>Русский</summary>
+
+**Что нового**
+
+Поворачивайте свайпом и выбирайте пункты меню касанием. Перед столкновением есть немного времени на манёвр. Каждые 12 ускорений появляются часы. Подберите их, чтобы снизить скорость на два уровня.
+
+**Что исправлено**
+
+На телефонах увеличены кнопки и улучшен обзор поля. В Safari и Edge на iPhone добавлено восстановление после зависания загрузки и повреждения файлов в кеше.
+
+</details>
+
+<details>
+<summary>Deutsch</summary>
+
+**Neuigkeiten**
+
+Wische zum Abbiegen und tippe auf Menüpunkte. Kurz vor einem Zusammenstoß bleibt Zeit zum Ausweichen. Nach je 12 Beschleunigungen erscheint eine Uhr, die das Tempo um zwei Stufen senkt.
+
+**Fehlerbehebungen**
+
+Größere Tasten und bessere Übersicht auf Smartphones. Safari und Edge auf dem iPhone können bei Ladeproblemen oder beschädigten Cache-Dateien den Start wiederholen.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+**新機能**
+
+スワイプで方向転換し、タップでメニューを選べます。衝突直前に少しだけ回避する時間があります。12 回加速するごとに時計が現れ、取ると速度が 2 段階下がります。
+
+**修正点**
+
+スマートフォンのボタンを大きくし、盤面を見やすくしました。iPhone の Safari と Edge で読み込みが止まった場合の再試行と破損したキャッシュの復旧に対応しました。
+
+</details>
+
+<details>
+<summary>Tiếng Việt</summary>
+
+**Có gì mới**
+
+Vuốt để đổi hướng và chạm để chọn mục trong menu. Bạn có thêm chút thời gian để tránh va chạm. Sau mỗi 12 lần tăng tốc, một chiếc đồng hồ xuất hiện. Nhặt đồng hồ để giảm hai mức tốc độ.
+
+**Lỗi đã sửa**
+
+Nút lớn hơn và dễ quan sát sân chơi hơn trên điện thoại. Safari và Edge trên iPhone có thể thử lại khi tải bị treo và thay thế các tệp bộ nhớ đệm bị hỏng.
+
+</details>
+
+<details>
+<summary>Kiswahili</summary>
+
+**Mapya**
+
+Telezesha kidole ili kugeuka na uguse chaguo kwenye menyu. Una muda mfupi wa kukwepa mgongano. Kila baada ya ongezeko 12 la kasi, saa hutokea. Ukiichukua, kasi hupungua kwa viwango viwili.
+
+**Marekebisho**
+
+Vitufe ni vikubwa na uwanja unaonekana vizuri zaidi kwenye simu. Safari na Edge kwenye iPhone zinaweza kujaribu tena upakiaji ukikwama na kubadilisha faili za akiba zilizoharibika.
+
+</details>
+
+<details>
+<summary>Türkçe</summary>
+
+**Yenilikler**
+
+Dönmek için kaydırın, menüde seçim yapmak için dokunun. Çarpışmadan önce manevra için kısa bir süreniz var. Her 12 hızlanmada bir saat çıkar. Alınca hız iki seviye düşer.
+
+**Düzeltmeler**
+
+Telefonda düğmeler büyütüldü ve oyun alanı daha iyi görünüyor. iPhone’da Safari ve Edge takılan yüklemeyi yeniden başlatabilir ve bozuk önbellek dosyalarını yenileyebilir.
+
+</details>
+
+<details>
+<summary>한국어</summary>
+
+**새로운 기능**
+
+밀어서 방향을 바꾸고 탭으로 메뉴를 선택하세요. 충돌 직전에 피할 시간이 잠시 주어집니다. 12번 가속할 때마다 시계가 나타나며 먹으면 속도가 두 단계 낮아집니다.
+
+**수정 사항**
+
+휴대폰에서 버튼을 키우고 게임판이 더 잘 보이도록 개선했습니다. iPhone의 Safari와 Edge에서 로딩이 멈추면 다시 시도하고 손상된 캐시 파일을 복구합니다.
+
+</details>
+
+<details>
+<summary>Italiano</summary>
+
+**Novità**
+
+Scorri per girare e tocca le voci del menu. Hai un attimo per evitare una collisione. Ogni 12 accelerazioni appare un orologio che riduce la velocità di due livelli quando lo raccogli.
+
+**Correzioni**
+
+Pulsanti più grandi e campo più visibile sul telefono. Su iPhone, Safari ed Edge possono riprendere il caricamento bloccato e sostituire i file danneggiati nella cache.
+
+</details>
+
+<details>
+<summary>Polski</summary>
+
+**Nowości**
+
+Przesuń palcem, aby skręcić, i dotykaj opcji menu. Przed zderzeniem masz chwilę na manewr. Co 12 przyspieszeń pojawia się zegar, który zmniejsza prędkość o dwa poziomy.
+
+**Poprawki**
+
+Większe przyciski i lepszy widok planszy na telefonach. Safari i Edge na iPhonie mogą wznowić zawieszone ładowanie i zastąpić uszkodzone pliki w pamięci podręcznej.
+
+</details>
+
+<details>
+<summary>Українська</summary>
+
+**Що нового**
+
+Повертайте свайпом і вибирайте пункти меню дотиком. Перед зіткненням є мить для маневру. Після кожних 12 прискорень з’являється годинник, що знижує швидкість на два рівні.
+
+**Що виправлено**
+
+На телефонах збільшено кнопки й покращено огляд поля. Safari та Edge на iPhone можуть відновити завантаження після зависання або пошкодження файлів у кеші.
+
+</details>
+
+<details>
+<summary>Қазақша</summary>
+
+**Жаңалықтар**
+
+Бағытты өзгерту үшін экранды сипаңыз, мәзірді түртіп басқарыңыз. Соқтығысар алдында бұрылуға сәл уақыт беріледі. Әр 12 үдеуден кейін сағат пайда болады. Оны алсаңыз, жылдамдық екі деңгейге төмендейді.
+
+**Түзетулер**
+
+Телефонда түймелер үлкейіп, ойын алаңы жақсырақ көрінеді. iPhone телефонындағы Safari мен Edge жүктеу кідірсе немесе кэштегі файл бүлінсе, жүктеуді қалпына келтіреді.
+
+</details>
+
+[Play in your browser](https://andqaz.github.io/snake-3d-zig/play/) · [Downloads and system requirements](https://andqaz.github.io/snake-3d-zig/#systems)
+
+Windows ZIP, Linux tar.gz, Ubuntu DEB, Snap and Flatpak packages are available for x64 and ARM64. Verify downloads with SHA256SUMS.txt. ARM64 packages were checked for architecture and packaging. Gameplay on ARM64 hardware has not been tested.
+
 ## Snake 3D: ZIG 1.0.2
 
 **What’s new**

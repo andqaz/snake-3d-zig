@@ -4,7 +4,7 @@ import { atmosphere } from "./atmosphere.js";
 import { languages } from "./language.js?v=4";
 import { gallery } from "./gallery.js";
 const $ = (s) => document.querySelector(s);
-const dictionary = await fetch("i18n.json?v=103").then((r) => r.json());
+const dictionary = await fetch("i18n.json?v=103r2").then((r) => r.json());
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const colors = ["#bcf582", "#ffb374", "#a5e9ff", "#ffd181", "#ffe179"];
 const backgrounds = ["#061915", "#21120f", "#071923", "#26190c", "#1a1c0d"];
