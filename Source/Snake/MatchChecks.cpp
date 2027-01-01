@@ -131,7 +131,7 @@ void VerifySnakeRules()
         Match.Advance(.025);
     check(Match.Phase == EPhase::Dead);
     Match = FSnakeMatch();
-    Match.Cells = {{1, 1}, {1, 2}, {2, 2}, {2, 1}, {3, 1}};
+    Match.Cells = {{1, 1}, {1, 2}, {2, 2}, {2, 1}, {2, 0}};
     Match.Turn({1, 0});
     Match.Advance(.05);
     check(Match.Phase == EPhase::Moving);
@@ -142,7 +142,7 @@ void VerifySnakeRules()
     check(Escape.Phase == EPhase::Moving && Escape.Cells[0] == FIntPoint(1, 0));
     for (int I = 0; I < 10; ++I)
         Match.Advance(.025);
-    check(Match.Phase == EPhase::Dead && Match.Fraction > .3);
+    check(Match.Phase == EPhase::Dead && Match.Fraction > .54 && Match.Fraction < .7);
     Match = FSnakeMatch();
     Match.Cells = {{1, 1}, {1, 2}, {2, 2}, {2, 1}};
     Match.Turn({1, 0});

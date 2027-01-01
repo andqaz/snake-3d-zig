@@ -148,11 +148,16 @@ void ASnakeHUD::Verify()
             StartRound();
             extern void PrepareSelfContact(FSnakeMatch & Match);
             PrepareSelfContact(Match);
+            if (FParse::Param(FCommandLine::Get(), TEXT("SnakeTailCheck")))
+            {
+                Match.Cells = {{1, 1}, {2, 1}, {2, 2}, {1, 2}, {0, 2}};
+                Match.Direction = {0, 1};
+            }
         }
         if (Frame == 80)
         {
             check(Match.Phase == FSnakeMatch::EPhase::Dead && Match.Fraction > .2);
-            Shot(TEXT("SelfContact"));
+            Shot(Match.Cells.Num() == 5 ? TEXT("TailContact") : TEXT("SelfContact"));
         }
         if (Frame == 86)
         {

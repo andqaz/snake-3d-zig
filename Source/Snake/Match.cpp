@@ -51,7 +51,12 @@ bool FSnakeMatch::StopAtContact()
                 const double Along = Hit + J / 8.;
                 if (Along + T > Tail)
                     break;
-                const double Reach = NoseRadius + BodyRadius * Taper(Tail, Along + T);
+                // Над низким хвостом проходит верхняя часть морды.
+                // В контакт вступает только узкая нижняя часть челюсти.
+                const double RadiusAtLink = BodyRadius * Taper(Tail, Along + T);
+                constexpr double JawRadius = 2.;
+                const double Reach = RadiusAtLink + FMath::Lerp(JawRadius, NoseRadius,
+                                                                FMath::SmoothStep(3., BodyRadius, RadiusAtLink));
                 if (FVector::DistSquared2D(Nose, Centerline(Along)) <= Reach * Reach)
                 {
                     Contact = T;
