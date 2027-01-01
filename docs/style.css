@@ -270,6 +270,26 @@ kbd {
   background: linear-gradient(transparent, #021510ee);
   overflow-wrap: anywhere;
 }
+.changes {
+  max-width: 72ch;
+  margin-block: 0 24px;
+  padding: 14px 20px;
+  background: #0002;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 16px;
+}
+.changes summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 700;
+}
+.changes strong {
+  color: var(--accent);
+}
+.changes p {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
 .arch {
   display: flex;
   max-width: max-content;

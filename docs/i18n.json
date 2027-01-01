@@ -36,7 +36,11 @@
     "Game over": "Game over",
     "Play again": "Play again",
     "Score": "Score",
-    "notAvailable": "Not yet available"
+    "notAvailable": "Not yet available",
+    "changes": "What’s new",
+    "newText": "Pause from the menu button. Each fruit has distinct bite and splash sounds. Juice soaks into sand and washes away in rain. You can turn off hissing and other sounds separately.",
+    "fixes": "Fixes",
+    "fixedText": "The snake no longer jumps back after a collision. Turns before impact, tight bends, thin tails and rising walls are handled more accurately."
   },
   "zh": {
     "name": "简体中文",
@@ -45,7 +49,13 @@
     "features": "自由选择速度和视角。看雨水汇成水洼，固定时段或让日夜自然交替。每个世界都有三首配乐。离线游玩，刷新本地纪录。",
     "install": "完整解压后运行",
     "offline": "离线游玩",
-    "worlds": ["蕨林", "红色峡谷", "北境板岩", "鸣沙丘", "针茅草原"],
+    "worlds": [
+      "蕨林",
+      "红色峡谷",
+      "北境板岩",
+      "鸣沙丘",
+      "针茅草原"
+    ],
     "about": "玩法介绍",
     "worldHeading": "游戏世界",
     "requirements": "系统要求",
@@ -69,7 +79,11 @@
     "Game over": "游戏结束",
     "Play again": "再玩一次",
     "Score": "分数",
-    "notAvailable": "暂不可用"
+    "notAvailable": "暂不可用",
+    "changes": "新增内容",
+    "newText": "点击菜单按钮即可暂停游戏。每种水果都有独特的咬食声和汁液飞溅声。果汁会渗入沙地，也会被雨水冲走。蛇的嘶嘶声和其他音效可以分别关闭。",
+    "fixes": "问题修复",
+    "fixedText": "蛇碰撞后不再突然后退。改进了碰撞判定，能更准确地处理碰撞前的转向、急弯、细小的尾尖和正在升起的墙壁。"
   },
   "hi": {
     "name": "हिन्दी",
@@ -78,7 +92,13 @@
     "features": "रफ़्तार और कैमरा चुनें। बारिश में पानी जमा होते देखें। समय तय करें या दिन और रात बदलने दें। हर दुनिया में तीन धुनें हैं। ऑफ़लाइन खेलें और अपना रिकॉर्ड तोड़ें।",
     "install": "पूरा संग्रह खोलकर यह फ़ाइल चलाएँ",
     "offline": "ऑफ़लाइन खेलें",
-    "worlds": ["फ़र्न वन", "लाल घाटी", "उत्तरी स्लेट", "गाते टीले", "पंख घास का मैदान"],
+    "worlds": [
+      "फ़र्न वन",
+      "लाल घाटी",
+      "उत्तरी स्लेट",
+      "गाते टीले",
+      "पंख घास का मैदान"
+    ],
     "about": "कैसे खेलें",
     "worldHeading": "खेल की दुनिया",
     "requirements": "सिस्टम की ज़रूरतें",
@@ -102,7 +122,11 @@
     "Game over": "खेल समाप्त",
     "Play again": "फिर खेलें",
     "Score": "अंक",
-    "notAvailable": "अभी उपलब्ध नहीं है"
+    "notAvailable": "अभी उपलब्ध नहीं है",
+    "changes": "नया क्या है",
+    "newText": "मेन्यू बटन से खेल रोक सकते हैं। हर फल को काटने और उसका रस छलकने की आवाज़ अलग है। रस रेत में सोख लिया जाता है और बारिश में धुल जाता है। फुफकार और दूसरी आवाज़ें अलग-अलग बंद कर सकते हैं।",
+    "fixes": "सुधार",
+    "fixedText": "टकराने के बाद साँप अब पीछे नहीं उछलता। टक्कर से ठीक पहले दिशा बदलने, तीखे मोड़ों, पूँछ के पतले सिरे और उठती दीवारों की ऊँचाई का हिसाब अब ज़्यादा सटीक है।"
   },
   "es": {
     "name": "Español",
@@ -141,7 +165,11 @@
     "Game over": "Fin del juego",
     "Play again": "Volver a jugar",
     "Score": "Puntos",
-    "notAvailable": "Aún no disponible"
+    "notAvailable": "Aún no disponible",
+    "changes": "Novedades",
+    "newText": "El botón del menú pausa la partida. Cada fruta tiene sonidos propios al morderla y al salpicar. El zumo se filtra en la arena y la lluvia lo arrastra. Puedes desactivar el siseo y los demás sonidos por separado.",
+    "fixes": "Correcciones",
+    "fixedText": "La serpiente ya no retrocede tras chocar. Se detectan mejor los giros de último momento, las curvas cerradas, la punta de la cola y los muros que se elevan."
   },
   "ar": {
     "name": "العربية",
@@ -180,7 +208,11 @@
     "Game over": "انتهت اللعبة",
     "Play again": "العب مجددًا",
     "Score": "النقاط",
-    "notAvailable": "غير متاح بعد"
+    "notAvailable": "غير متاح بعد",
+    "changes": "ما الجديد",
+    "newText": "يوقف زر القائمة اللعب مؤقتًا. لكل فاكهة صوت خاص عند قضمها وتناثر عصيرها. يتسرب العصير إلى الرمل ويغسله المطر. يمكنك إيقاف الفحيح والأصوات الأخرى كلًّا على حدة.",
+    "fixes": "الإصلاحات",
+    "fixedText": "لم تعد الأفعى ترتد إلى الخلف بعد الاصطدام. أصبح احتساب الانعطاف قبل الاصطدام والمنعطفات الحادة وطرف الذيل الرفيع وارتفاع الجدران الصاعدة أكثر دقة."
   },
   "fr": {
     "name": "Français",
@@ -219,7 +251,11 @@
     "Game over": "Partie terminée",
     "Play again": "Rejouer",
     "Score": "Score",
-    "notAvailable": "Pas encore disponible"
+    "notAvailable": "Pas encore disponible",
+    "changes": "Nouveautés",
+    "newText": "Le bouton du menu met le jeu en pause. Chaque fruit a ses propres sons de morsure et d’éclaboussures. Le jus pénètre dans le sable et la pluie le rince. Les sifflements et les autres sons se désactivent séparément.",
+    "fixes": "Correctifs",
+    "fixedText": "Le serpent ne recule plus après un choc. Les virages de dernière seconde, les courbes serrées, le bout de la queue et les murs qui se soulèvent sont mieux pris en compte."
   },
   "bn": {
     "name": "বাংলা",
@@ -258,7 +294,11 @@
     "Game over": "খেলা শেষ",
     "Play again": "আবার খেলুন",
     "Score": "স্কোর",
-    "notAvailable": "এখনও উপলব্ধ নয়"
+    "notAvailable": "এখনও উপলব্ধ নয়",
+    "changes": "নতুন কী আছে",
+    "newText": "মেনু বোতাম দিয়ে খেলা সাময়িক থামানো যায়। প্রতিটি ফলে কামড় দেওয়া ও রস ছিটকে পড়ার শব্দ আলাদা। রস বালিতে মিশে যায় আর বৃষ্টিতে ধুয়ে যায়। সাপের হিসহিস ও অন্যান্য শব্দ আলাদা করে বন্ধ করা যায়।",
+    "fixes": "সংশোধন",
+    "fixedText": "ধাক্কা লাগার পর সাপ আর পিছিয়ে যায় না। শেষ মুহূর্তের দিকবদল, তীক্ষ্ণ বাঁক, লেজের সরু ডগা ও উঠে আসা দেয়ালের উচ্চতা এখন আরও নির্ভুলভাবে হিসাব করা হয়।"
   },
   "pt": {
     "name": "Português",
@@ -297,7 +337,11 @@
     "Game over": "Fim de jogo",
     "Play again": "Jogar de novo",
     "Score": "Pontos",
-    "notAvailable": "Ainda não disponível"
+    "notAvailable": "Ainda não disponível",
+    "changes": "Novidades",
+    "newText": "O botão de menu pausa a partida. Cada fruta tem sons próprios de mordida e respingo. O suco penetra na areia e a chuva o remove. É possível desativar o silvo e os outros sons separadamente.",
+    "fixes": "Correções",
+    "fixedText": "A cobra não recua mais após uma colisão. O jogo considera melhor as viradas de última hora, as curvas fechadas, a ponta da cauda e a altura dos muros que sobem."
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -336,7 +380,11 @@
     "Game over": "Permainan berakhir",
     "Play again": "Main lagi",
     "Score": "Skor",
-    "notAvailable": "Belum tersedia"
+    "notAvailable": "Belum tersedia",
+    "changes": "Yang baru",
+    "newText": "Tombol menu menjeda permainan. Setiap buah punya suara gigitan dan percikan yang khas. Sari buah meresap ke pasir dan tersapu hujan. Desis ular dan suara lainnya bisa dimatikan satu per satu.",
+    "fixes": "Perbaikan",
+    "fixedText": "Ular tidak lagi terpental mundur setelah menabrak. Perhitungan benturan kini lebih akurat saat berbelok di saat terakhir, melewati tikungan tajam, mendekati ujung ekor yang tipis atau dinding yang sedang naik."
   },
   "ur": {
     "name": "اردو",
@@ -375,7 +423,11 @@
     "Game over": "کھیل ختم",
     "Play again": "پھر کھیلیں",
     "Score": "اسکور",
-    "notAvailable": "ابھی دستیاب نہیں"
+    "notAvailable": "ابھی دستیاب نہیں",
+    "changes": "نیا کیا ہے",
+    "newText": "مینو کے بٹن سے کھیل عارضی طور پر رک جاتا ہے۔ ہر پھل کو کاٹنے اور اس کا رس چھلکنے کی آواز الگ ہے۔ رس ریت میں جذب ہو جاتا ہے اور بارش اسے دھو دیتی ہے۔ پھنکار اور دوسری آوازیں الگ الگ بند کی جا سکتی ہیں۔",
+    "fixes": "درستگیاں",
+    "fixedText": "ٹکر کے بعد سانپ اب پیچھے نہیں اچھلتا۔ آخری لمحے میں سمت کی تبدیلی، تیز موڑ، دم کی باریک نوک اور ابھرتی دیواروں کی اونچائی کا حساب اب زیادہ درست ہے۔"
   },
   "ru": {
     "name": "Русский",
@@ -414,7 +466,11 @@
     "Game over": "Игра окончена",
     "Play again": "Ещё раз",
     "Score": "Счёт",
-    "notAvailable": "Пока недоступно"
+    "notAvailable": "Пока недоступно",
+    "changes": "Что нового",
+    "newText": "Кнопка меню ставит игру на паузу. У каждого фрукта свои звуки укуса и брызг. Сок впитывается в песок и смывается дождём. Шипение и другие звуки можно отключать по отдельности.",
+    "fixes": "Что исправлено",
+    "fixedText": "После удара змея больше не отскакивает назад. Точнее учитываются повороты перед столкновением, изгибы тела, тонкий хвост и высота поднимающихся стен."
   },
   "de": {
     "name": "Deutsch",
@@ -453,7 +509,11 @@
     "Game over": "Spiel vorbei",
     "Play again": "Nochmal",
     "Score": "Punkte",
-    "notAvailable": "Noch nicht verfügbar"
+    "notAvailable": "Noch nicht verfügbar",
+    "changes": "Neuigkeiten",
+    "newText": "Mit der Menütaste pausierst du das Spiel. Jede Frucht klingt beim Hineinbeißen und Spritzen anders. Saft versickert im Sand und wird vom Regen weggespült. Zischen und andere Geräusche lassen sich einzeln ausschalten.",
+    "fixes": "Fehlerbehebungen",
+    "fixedText": "Die Schlange springt nach einem Aufprall nicht mehr zurück. Kurven kurz vor dem Aufprall, enge Biegungen, die dünne Schwanzspitze und aufsteigende Mauern werden genauer berücksichtigt."
   },
   "ja": {
     "name": "日本語",
@@ -492,7 +552,11 @@
     "Game over": "ゲームオーバー",
     "Play again": "もう一度",
     "Score": "スコア",
-    "notAvailable": "現在利用できません"
+    "notAvailable": "現在利用できません",
+    "changes": "新機能",
+    "newText": "メニューボタンで一時停止できます。果物ごとにかじる音と果汁が飛び散る音が変わります。果汁は砂に染み込み、雨で流れます。ヘビの威嚇音などの効果音を個別にオフにできます。",
+    "fixes": "修正点",
+    "fixedText": "衝突後にヘビが後ろに戻る問題を修正しました。衝突直前の方向転換、急な曲がり、細い尾の先、せり上がる壁の当たり判定を改善しました。"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -531,7 +595,11 @@
     "Game over": "Kết thúc",
     "Play again": "Chơi lại",
     "Score": "Điểm",
-    "notAvailable": "Chưa khả dụng"
+    "notAvailable": "Chưa khả dụng",
+    "changes": "Có gì mới",
+    "newText": "Nút menu tạm dừng trò chơi. Mỗi loại quả có âm thanh riêng khi cắn và khi nước quả bắn ra. Nước quả thấm vào cát và bị mưa rửa trôi. Bạn có thể tắt riêng tiếng rắn rít và các âm thanh khác.",
+    "fixes": "Lỗi đã sửa",
+    "fixedText": "Rắn không còn bật lùi sau va chạm. Trò chơi tính chính xác hơn các cú rẽ ngay trước va chạm, khúc cua gấp, chóp đuôi nhỏ và độ cao của tường đang trồi lên."
   },
   "sw": {
     "name": "Kiswahili",
@@ -570,7 +638,11 @@
     "Game over": "Mchezo umeisha",
     "Play again": "Cheza tena",
     "Score": "Alama",
-    "notAvailable": "Bado haipatikani"
+    "notAvailable": "Bado haipatikani",
+    "changes": "Mapya",
+    "newText": "Kitufe cha menyu husitisha mchezo kwa muda. Kila tunda lina sauti zake linapoumwa na juisi yake inaporuka. Juisi hufyonzwa na mchanga na kusombwa na mvua. Unaweza kuzima sauti ya nyoka na sauti nyingine moja moja.",
+    "fixes": "Marekebisho",
+    "fixedText": "Nyoka harudi nyuma tena baada ya kugonga kitu. Mchezo sasa huzingatia kwa usahihi zaidi mabadiliko ya mwelekeo dakika ya mwisho, mikunjo mikali, ncha nyembamba ya mkia na urefu wa kuta zinazoinuka."
   },
   "tr": {
     "name": "Türkçe",
@@ -609,7 +681,11 @@
     "Game over": "Oyun bitti",
     "Play again": "Tekrar oyna",
     "Score": "Puan",
-    "notAvailable": "Henüz kullanılamıyor"
+    "notAvailable": "Henüz kullanılamıyor",
+    "changes": "Yenilikler",
+    "newText": "Menü düğmesi oyunu duraklatır. Her meyvenin ısırılma ve sıçrama sesi farklıdır. Meyve suyu kuma işler ve yağmurla temizlenir. Tıslamayı ve diğer sesleri ayrı ayrı kapatabilirsiniz.",
+    "fixes": "Düzeltmeler",
+    "fixedText": "Yılan artık çarpışmadan sonra geri sıçramıyor. Son anda yapılan dönüşler, dar kıvrımlar, ince kuyruk ucu ve yükselen duvarların yüksekliği daha doğru hesaplanıyor."
   },
   "ko": {
     "name": "한국어",
@@ -648,7 +724,11 @@
     "Game over": "게임 종료",
     "Play again": "다시 하기",
     "Score": "점수",
-    "notAvailable": "아직 이용할 수 없음"
+    "notAvailable": "아직 이용할 수 없음",
+    "changes": "새로운 기능",
+    "newText": "메뉴 버튼으로 게임을 일시 정지할 수 있습니다. 과일마다 베어 무는 소리와 과즙이 튀는 소리가 다릅니다. 과즙은 모래에 스며들고 비에 씻겨 내려갑니다. 뱀의 쉭쉭거리는 소리와 다른 효과음을 개별적으로 끌 수 있습니다.",
+    "fixes": "수정 사항",
+    "fixedText": "충돌 후 뱀이 뒤로 튀지 않습니다. 충돌 직전의 방향 전환, 급커브, 가느다란 꼬리 끝과 솟아오르는 벽의 높이를 더 정확하게 반영합니다."
   },
   "it": {
     "name": "Italiano",
@@ -687,7 +767,11 @@
     "Game over": "Partita finita",
     "Play again": "Rigioca",
     "Score": "Punti",
-    "notAvailable": "Non ancora disponibile"
+    "notAvailable": "Non ancora disponibile",
+    "changes": "Novità",
+    "newText": "Il pulsante del menu mette in pausa la partita. Ogni frutto ha suoni diversi per il morso e gli schizzi. Il succo penetra nella sabbia e la pioggia lo lava via. Puoi disattivare separatamente il sibilo e gli altri suoni.",
+    "fixes": "Correzioni",
+    "fixedText": "Il serpente non scatta più indietro dopo un urto. Il gioco tiene conto con più precisione delle svolte all’ultimo istante, delle curve strette, della punta della coda e dei muri che si alzano."
   },
   "pl": {
     "name": "Polski",
@@ -726,7 +810,11 @@
     "Game over": "Koniec gry",
     "Play again": "Zagraj ponownie",
     "Score": "Punkty",
-    "notAvailable": "Jeszcze niedostępne"
+    "notAvailable": "Jeszcze niedostępne",
+    "changes": "Nowości",
+    "newText": "Przycisk menu wstrzymuje grę. Każdy owoc ma własne dźwięki gryzienia i rozprysku. Sok wsiąka w piasek, a deszcz go zmywa. Syczenie i pozostałe dźwięki można wyłączać osobno.",
+    "fixes": "Poprawki",
+    "fixedText": "Wąż już się nie cofa po zderzeniu. Gra dokładniej uwzględnia skręty w ostatniej chwili, ciasne zakręty, cienki koniec ogona i wysokość unoszących się ścian."
   },
   "uk": {
     "name": "Українська",
@@ -765,7 +853,11 @@
     "Game over": "Гру завершено",
     "Play again": "Зіграти ще",
     "Score": "Рахунок",
-    "notAvailable": "Поки недоступно"
+    "notAvailable": "Поки недоступно",
+    "changes": "Що нового",
+    "newText": "Кнопка меню ставить гру на паузу. Кожен фрукт має власні звуки укусу й бризок. Сік просочується в пісок і змивається дощем. Шипіння та інші звуки можна вимикати окремо.",
+    "fixes": "Що виправлено",
+    "fixedText": "Після зіткнення змія більше не відскакує назад. Точніше враховуються повороти перед ударом, вигини тіла, тонкий хвіст і висота стін, що підіймаються."
   },
   "kk": {
     "name": "Қазақша",
@@ -804,6 +896,10 @@
     "Game over": "Ойын аяқталды",
     "Play again": "Қайта ойнау",
     "Score": "Ұпай",
-    "notAvailable": "Әзірге қолжетімсіз"
+    "notAvailable": "Әзірге қолжетімсіз",
+    "changes": "Жаңалықтар",
+    "newText": "Мәзір түймесі ойынды кідіртеді. Әр жемісті тістегенде және шырыны шашырағанда әртүрлі дыбыс шығады. Шырын құмға сіңеді, жаңбыр оны шайып кетеді. Ысылды және басқа дыбыстарды бөлек өшіруге болады.",
+    "fixes": "Түзетулер",
+    "fixedText": "Соқтығысқаннан кейін жылан енді артқа секірмейді. Соққы алдындағы бұрылыс, дене иілімі, жіңішке құйрық пен көтеріліп келе жатқан қабырғаның биіктігі дәлірек ескеріледі."
   }
 }

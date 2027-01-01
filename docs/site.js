@@ -4,7 +4,7 @@ import { atmosphere } from "./atmosphere.js";
 import { languages } from "./language.js?v=4";
 import { gallery } from "./gallery.js";
 const $ = (s) => document.querySelector(s);
-const dictionary = await fetch("i18n.json?v=5").then((r) => r.json());
+const dictionary = await fetch("i18n.json?v=101").then((r) => r.json());
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const colors = ["#bcf582", "#ffb374", "#a5e9ff", "#ffd181", "#ffe179"];
 const backgrounds = ["#061915", "#21120f", "#071923", "#26190c", "#1a1c0d"];
@@ -24,6 +24,7 @@ const updateLanguage = languages(dictionary, (code) => {
     /* Ссылка сохраняет выбор, если хранилище недоступно. */
   }
 });
+if (location.hash === "#changes") $("#changes").open = true;
 const duration = 10000;
 let locale,
   world = 0,
