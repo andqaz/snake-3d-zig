@@ -121,6 +121,8 @@ private:
     void Verify();
     /// Проверяет свет и деформацию модели по номеру кадра тестовой серии.
     void VerifyLighting(int Tick);
+    /// Проверяет брызги и высыхание на заданном кадре тестовой серии.
+    void VerifyJuice(int Frame);
     void VerifyPlayback();
     void VerifyPerformance(double FrameStart, double SceneMs);
     void Text(const FString &Value, float X, float Y, float Size, FColor Tint, bool Bold = false,

@@ -134,6 +134,7 @@ void ASnakeHUD::Open(Page Next)
     PlayerOwner->bShowMouseCursor = true;
     if (Screen == Page::Home || (Screen == Page::Records && !Paused))
     {
+        Scene.Juice.Reset();
         Match = FSnakeMatch();
         // В портретном ракурсе тело продолжается за краем кадра, не возвращаясь за головой.
         Match.Cells.SetNum(10);

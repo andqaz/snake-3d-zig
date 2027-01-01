@@ -113,13 +113,37 @@ for surface, texture in (("M_Rainstone", "Slate"), ("M_Dune", "Dune")):
     link(slate, tint, "A", "RGB")
     link(vertex, tint, "B")
     base = node("Multiply", -290, -400)
-    link(tint, base, "A")
+    # Карта сока хранит цвет и плотность в мировых координатах игрового поля.
+    juice = node("TextureObjectParameter", -1200, 1070)
+    juice.set_editor_property("parameter_name", "JuiceMap")
+    juice.set_editor_property("texture", u.load_asset("/Game/Slate"))
+    mix = node("Custom", -480, -620)
+    mix.set_editor_property("code", (root / "Tools/Juice.hlsl").read_text(encoding="utf8"))
+    mix.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT4)
+    layers = {
+        "Field": (juice, ""),
+        "Active": (scalar("JuiceActive", 1280), ""),
+        "GroundTint": (tint, ""),
+        "PositionWS": (pos, ""),
+        "Finish": (custom, ""),
+        "Water": (inputs["Wetness"][0], ""),
+        "Grain": (basin, "R"),
+    }
+    pins = []
+    for name in layers:
+        item = u.CustomInput()
+        item.set_editor_property("input_name", name)
+        pins.append(item)
+    mix.set_editor_property("inputs", pins)
+    for name, (src, pin) in layers.items():
+        link(src, mix, name, pin)
+    link(mask(mix, "rgb", -380, -500), base, "A")
     link(mask(custom, "a", -540, -230), base, "B")
     n = node("DeriveNormalZ", -250, 165)
     link(mask(custom, "rg", -470, 190), n, "")
     lib.connect_material_property(n, "", prop.MP_NORMAL)
     lib.connect_material_property(base, "", prop.MP_BASE_COLOR)
-    lib.connect_material_property(mask(custom, "b", -390, 0), "", prop.MP_ROUGHNESS)
+    lib.connect_material_property(mask(mix, "a", -390, 0), "", prop.MP_ROUGHNESS)
     u.EditorAssetLibrary.save_loaded_asset(m)
 for name in (
     ()

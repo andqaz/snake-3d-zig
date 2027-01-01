@@ -6,9 +6,6 @@
 #include "Engine/DirectionalLight.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/BoxComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMeshActor.h"
-#include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/PlayerController.h"
@@ -87,6 +84,7 @@ void FHabitat::Change(int Index)
     MenuWake = false;
     bool Sandy = Index == Biomes::Dunes;
     Climate.Ground(Stone, Sandy);
+    Juice.Bind(CastChecked<UMaterialInstanceDynamic>(Stone->GetMaterial(0)));
     Body->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, Sandy ? TEXT("/Game/M_Hide.M_Hide")
                                                                        : TEXT("/Game/M_MovingSkin.M_MovingSkin")));
     Dust->ClearAllMeshSections();
@@ -225,6 +223,7 @@ void FHabitat::Frame(const FSnakeMatch &Match, double Delta, double Aspect)
         Produce->SetVisibility(false);
         Climate.FruitContact(FVector::ZeroVector, 0, FVector::ZeroVector);
     }
+    Juice.Frame(Match, Climate, Biome, Delta, Detail);
     const int FirstWing = Detail.Points.Num();
     if (!Sandy && Motion && !Climate.Raining())
         SnakeArt::Wildlife(Biome, Time, Detail, Fireflies);
@@ -234,28 +233,4 @@ void FHabitat::Frame(const FSnakeMatch &Match, double Delta, double Aspect)
     Skin.Upload(Body, true, !Sandy);
     Detail.Upload(Eyes, true);
     Fireflies.Upload(Glow, true);
-}
-void FHabitat::Burst(FVector P)
-{
-    if (Biome == Biomes::Dunes)
-        return;
-    auto *Shape = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    if (!Shape)
-        return;
-    for (int I = 0; I < 12; I++)
-    {
-        auto *Chip = View->GetWorld()->SpawnActor<AStaticMeshActor>();
-        auto *M = Chip->GetStaticMeshComponent();
-        M->SetMobility(EComponentMobility::Movable);
-        M->SetStaticMesh(Shape);
-        M->SetMaterial(0, Glow->GetMaterial(0));
-        double A = 2 * PI * I / 12;
-        FVector Out(cos(A), sin(A), 0);
-        Chip->SetActorLocation(P + Out * 14 + FVector(0, 0, 18));
-        Chip->SetActorScale3D(FVector(.027));
-        M->SetCollisionProfileName(TEXT("PhysicsActor"));
-        M->SetSimulatePhysics(true);
-        M->SetPhysicsLinearVelocity(Out * FMath::RandRange(60, 145) + FVector(0, 0, FMath::RandRange(80, 255)));
-        Chip->SetLifeSpan(.69f);
-    }
 }

@@ -32,6 +32,11 @@ struct FSnakeMatch
     double Elapsed = 0, DistanceTravelled = 0;
     double Fraction = 0, Rate = 1, BiteAge = 10, DefeatAge = 0;
     int QueueDepth = 2;
+    /// Доля клетки за кадр с ограничением скачков при задержке рендера.
+    double StepFraction(double Delta) const
+    {
+        return FMath::Min(Delta * Rate, .09) / StepSeconds();
+    }
     /// Доля захвата плода до прохождения центра клетки.
     double Catch() const
     {

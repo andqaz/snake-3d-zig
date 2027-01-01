@@ -91,6 +91,7 @@ void ASnakeHUD::StartRound()
     Paused = false;
     NewRecord = false;
     RecordTime = -10;
+    Scene.Juice.Reset();
     RoundBest = Profile.Record();
     Match = FSnakeMatch();
     if (Profile.Values[Opt::Obstacles])
@@ -107,6 +108,14 @@ void ASnakeHUD::Simulate(double Dt)
     const bool Absent = Match.Wall.Cells.IsEmpty();
     const bool Raised = !Absent && Match.Wall.Age < Match.Wall.LowerAt;
     const double Before = Match.Elapsed;
+    // Челюсти сжимаются до смены плода. Порог нельзя пропустить даже на длинном кадре.
+    constexpr double Crush = .48;
+    if (Match.Phase == Phase::Moving && Match.Cells[0] + Match.Direction == Match.Food)
+    {
+        const double Next = Match.Fraction + Match.StepFraction(Dt);
+        if (Match.Fraction < Crush && Next >= Crush)
+            Scene.Juice.Splash(Match, Scene.Biome, Scene.FruitKind);
+    }
     const bool Ate = Match.Advance(Dt);
     const bool Checkpoint = Profile.TrackRound(Scene.Biome, Match.Score, Before, Match.Elapsed);
     if (Absent && !Match.Wall.Cells.IsEmpty())
@@ -115,7 +124,6 @@ void ASnakeHUD::Simulate(double Dt)
         WallSound(false);
     if (Ate)
     {
-        Scene.Burst(FSnakeMatch::Point(Match.Cells[0]));
         Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
         BiteSound();
         Profile.Fruits++;

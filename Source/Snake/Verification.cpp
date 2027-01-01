@@ -6,6 +6,11 @@ void ASnakeHUD::Verify()
 {
 #if !UE_BUILD_SHIPPING
     static int Frame = FParse::Param(FCommandLine::Get(), TEXT("SnakeLightCheck")) ? 3531 : 0;
+    if (FParse::Param(FCommandLine::Get(), TEXT("SnakeJuiceCheck")))
+    {
+        VerifyJuice(Frame++);
+        return;
+    }
     ++Frame;
     if (Frame >= 3532)
     {

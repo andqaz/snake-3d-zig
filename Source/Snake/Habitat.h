@@ -1,6 +1,7 @@
 // Владение компонентами сцены и эффектами через зарегистрировавшего их актора.
 #pragma once
 #include "Models.h"
+#include "Juice.h"
 #include "Weather.h"
 #include "Daylight.h"
 class ACameraActor;
@@ -13,6 +14,7 @@ struct FHabitat
                              *Barrier = nullptr, *Wake = nullptr, *Dust = nullptr, *Produce = nullptr,
                              *Glow = nullptr;
     FSnakeWeather Climate;
+    FJuice Juice;
     int Biome = 0;
     double Time = 0;
     bool Showcase = true, Motion = true;
@@ -33,6 +35,4 @@ public:
     void Change(int Index);
     /// Обновляет позу, эффекты и кадрирование под текущее окно.
     void Frame(const FSnakeMatch &Match, double Delta, double Aspect);
-    /// Создаёт короткоживущие физические осколки в точке укуса.
-    void Burst(FVector P);
 };

@@ -33,9 +33,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.0.0 --pattern ZIG-WebGPU-Pause.zip
+          gh release download v1.0.0 --pattern ZIG-WebGPU-Spray.zip
           sha256sum --check Tools/web/SHA256SUMS
-          unzip -q ZIG-WebGPU-Pause.zip -d docs/play
+          unzip -q ZIG-WebGPU-Spray.zip -d docs/play
           test -f docs/play/index.html
           test -f docs/play/sw.js
           test -f docs/play/Snake/Binaries/Wasm/Snake-Wasm-Shipping.wasm

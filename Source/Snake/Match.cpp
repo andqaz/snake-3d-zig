@@ -34,7 +34,7 @@ bool FSnakeMatch::Advance(double Delta)
         return false;
     Elapsed += Delta;
     Wall.Advance(*this, Delta);
-    const double Step = FMath::Min(Delta * Rate, .09) / StepSeconds();
+    const double Step = StepFraction(Delta);
     Fraction += Step;
     DistanceTravelled += Step;
     auto Next = Cells[0] + Direction;
