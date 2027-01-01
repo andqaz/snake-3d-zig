@@ -1,6 +1,7 @@
 // Плейлисты миров и петли природных звуков. Смена мира и громкости проходит независимо от дождя и игровых
 // сигналов.
 #include "SnakeMode.h"
+#include "FruitCatalog.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundWave.h"
@@ -27,13 +28,6 @@ void ASnakeHUD::WallSound(bool Rising)
         return;
     if (auto *Clip = WorldClip(Scene.Biome, Rising ? TEXT("Rise") : TEXT("Sink")))
         WallChannel = UGameplayStatics::SpawnSound2D(this, Clip, Gain);
-}
-void ASnakeHUD::BiteSound()
-{
-    const float Gain = Profile.Values[FSnakeProfile::Effects] * .085f;
-    if (Gain > 0)
-        if (auto *Clip = WorldClip(Scene.Biome, TEXT("Bite")))
-            UGameplayStatics::PlaySound2D(this, Clip, Gain);
 }
 int ASnakeHUD::NextSong(int World)
 {
@@ -117,6 +111,8 @@ void ASnakeHUD::SyncWorldAudio()
 /// Проверяет наличие всех дорожек в архиве и флаги цикла фоновых записей.
 void VerifySoundBanks()
 {
+    extern void VerifyFruitAudio();
+    VerifyFruitAudio();
     TSet<USoundWave *> Unique;
     for (int World = 0; World < Biomes::Count; ++World)
     {
@@ -161,6 +157,10 @@ void ASnakeHUD::VerifyPlayback()
             FPlatformMisc::RequestExit(false);
             return;
         }
+        Profile.Values[FSnakeProfile::Effects] = 5;
+        Scene.FruitKind = World % Fruits::Count;
+        BiteSound();
+        check(!BiteChannels.IsEmpty() && BiteChannels.Last()->IsPlaying());
         WallSound(true);
         check(WallChannel && WallChannel->IsPlaying());
         Initial = LastSong[World];

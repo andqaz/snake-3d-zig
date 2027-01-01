@@ -20,7 +20,7 @@ if($Juice){
         foreach($phase in 'Flight','Impact','Trail','Soak','Fade','Clean'){"Juice${scene}_$phase"}
     }
 }else{
-    foreach($message in 'Fruit shadows passed','Daylight and skin motion passed','Automatic weather passed','Cinematic weather passed','Fireworks passed','Round history passed','HUD atlases passed','First language selection passed','All languages passed','Snake rules passed','Wall rules passed','Feeding and fruit catalog passed','World audio passed','Snake menu and profile passed','Weather transitions passed','Dune and timer passed','Ray tracing is enabled'){
+    foreach($message in 'Fruit audio passed: 70 stereo clips','Fruit shadows passed','Daylight and skin motion passed','Automatic weather passed','Cinematic weather passed','Fireworks passed','Round history passed','HUD atlases passed','First language selection passed','All languages passed','Snake rules passed','Wall rules passed','Feeding and fruit catalog passed','World audio passed','Snake menu and profile passed','Weather transitions passed','Dune and timer passed','Ray tracing is enabled'){
         if(!(Select-String -Path $log -SimpleMatch $message)){throw "Нет подтверждения $message"}
     }
     $names=@('DaySettings','CameraStart','CameraMist','CameraRain','TiedResult','Salute','Finale','AfterSalute','Snake64','Snake110','Snake165','Snake213','Menu','Graphics','Record','Result','Bite','Fall','Records','Fruit0','Fruit1','Fruit2','Fruit3','Fruit4','Fruit5','Fruit6','Audio','Controls','Language','RainHome','RainField','RainLater','RainOnly','Fog','Viper','Adder','Worm','Dunes','Attack','Swallow','DuneResult','Rise','Intake','DuneAudio','RiseDown','RiseUp','RiseLeft','SandBend','MawSeam','WallOption','SteppeMenu','History')

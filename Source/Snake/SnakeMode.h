@@ -104,6 +104,13 @@ private:
     int SoundWorld = INDEX_NONE;
     TArray<int32> Queues[Biomes::Count];
     int LastSong[Biomes::Count] = {-1, -1, -1, -1, -1};
+    UPROPERTY()
+    TArray<TObjectPtr<class USoundWave>> FruitClips;
+    UPROPERTY()
+    TArray<TObjectPtr<UAudioComponent>> BiteChannels;
+    /// Подготавливает пары звуков для сухой и мокрой поверхности при входе в мир.
+    void LoadFruitAudio();
+    /// Запускает стереомикс сжатия мякоти и разлёта капель текущего плода.
     void BiteSound();
     void SyncWorldAudio();
     /// Согласует громкость дождя и звуков локации с текущей погодой.

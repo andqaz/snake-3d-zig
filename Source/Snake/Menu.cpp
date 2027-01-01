@@ -112,17 +112,24 @@ void ASnakeHUD::BuildRows()
 }
 void ASnakeHUD::Open(Page Next)
 {
-    if (IsValid(WallChannel))
-    {
-        if (Next == Page::Home || (Next == Page::Play && Match.Phase == FSnakeMatch::EPhase::Ready) ||
-            Next == Page::Result)
+    const bool Stop = Next == Page::Home || (Next == Page::Play && Match.Phase == FSnakeMatch::EPhase::Ready) ||
+                      Next == Page::Result;
+    auto SyncEffect = [Stop, Next](TObjectPtr<UAudioComponent> &Channel) {
+        if (!IsValid(Channel.Get()))
+            return;
+        if (Stop)
         {
-            WallChannel->Stop();
-            WallChannel = nullptr;
+            Channel->Stop();
+            Channel = nullptr;
         }
         else
-            WallChannel->SetPaused(Next != Page::Play);
-    }
+            Channel->SetPaused(Next != Page::Play);
+    };
+    SyncEffect(WallChannel);
+    for (auto &Voice : BiteChannels)
+        SyncEffect(Voice);
+    if (Stop)
+        BiteChannels.Reset();
     Screen = Next;
     Held = -1;
     Focus.Reset();

@@ -77,10 +77,18 @@ void ASnakeHUD::Apply()
     Profile.Graphics();
     if (IsValid(WallChannel))
         WallChannel->SetVolumeMultiplier(V[Opt::Effects] * .085f);
+    for (auto &Voice : BiteChannels)
+        if (IsValid(Voice.Get()))
+            Voice->SetVolumeMultiplier(V[Opt::Effects] * .085f);
     Scene.Climate.Select(V[Opt::Weather]);
     Scene.Lighting.Configure(V[Opt::TimeOfDay], V[Opt::DayCycle] != 0, V[Opt::CycleLength]);
     if (Scene.Biome != V[Opt::World])
+    {
         Scene.Change(V[Opt::World]);
+        LoadFruitAudio();
+    }
+    else if (FruitClips.IsEmpty())
+        LoadFruitAudio();
     Scene.Angle = V[Opt::Camera];
     Scene.Motion = V[Opt::Motion] != 0;
     Match.QueueDepth = V[Opt::Buffer] + 1;
@@ -114,7 +122,10 @@ void ASnakeHUD::Simulate(double Dt)
     {
         const double Next = Match.Fraction + Match.StepFraction(Dt);
         if (Match.Fraction < Crush && Next >= Crush)
+        {
             Scene.Juice.Splash(Match, Scene.Biome, Scene.FruitKind);
+            BiteSound();
+        }
     }
     const bool Ate = Match.Advance(Dt);
     const bool Checkpoint = Profile.TrackRound(Scene.Biome, Match.Score, Before, Match.Elapsed);
@@ -125,7 +136,6 @@ void ASnakeHUD::Simulate(double Dt)
     if (Ate)
     {
         Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
-        BiteSound();
         Profile.Fruits++;
         if (Match.Score > RoundBest && !NewRecord)
         {
