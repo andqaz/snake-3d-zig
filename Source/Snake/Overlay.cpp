@@ -44,6 +44,8 @@ void ASnakeHUD::Overlay()
         }
         ScoreBar(18 * S, 18 * S, S);
         ResultFX(S);
+        if (Match.Phase == FSnakeMatch::EPhase::Ready || Match.Phase == FSnakeMatch::EPhase::Moving)
+            DrawPauseButton();
         return;
     }
     if (Screen == Page::Records)

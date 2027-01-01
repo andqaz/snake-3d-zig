@@ -109,7 +109,18 @@ void ASnakeHUD::Controls()
     }
     if (Screen == Page::Play)
     {
+        float X, Y;
+        bool Pressed, Released;
+        MenuHovered = ReadPointer(X, Y, Pressed, Released) && PauseBounds().IsInside(FVector2D(X, Y));
+        // Касание кнопки не должно одновременно начинать свайп и менять направление.
+        if (MenuHovered && Pressed)
+        {
+            Return();
+            return;
+        }
         Swipe();
+        if (Screen != Page::Play)
+            return;
         const FIntPoint D[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         for (int I = 0; I < 4; I++)
             if (Move(I))

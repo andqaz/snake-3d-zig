@@ -89,6 +89,11 @@ private:
     // Жест начинается только при новом касании на игровом поле.
     FVector2D GestureStart{};
     bool TrackingSwipe = false;
+    bool MenuHovered = false;
+    /** Возвращает общие границы отрисовки и обработки нажатия в координатах Canvas. */
+    FBox2D PauseBounds() const;
+    /** Рисует кнопку открытия меню в палитре мира только во время партии. */
+    void DrawPauseButton();
     FVector2D Cursor{-1, -1};
     UPROPERTY()
     TObjectPtr<class UAudioComponent> Track;
