@@ -16,7 +16,7 @@ void ASnakeHUD::SelectLanguage()
 void ASnakeHUD::LanguagePanel()
 {
     const auto &Theme = FSceneTheme::For(Scene.Biome);
-    const float W = Canvas->SizeX, H = Canvas->SizeY, S = FMath::Min(W / 870.f, H / 900.f);
+    const float W = Canvas->SizeX, H = Canvas->SizeY, S = FMath::Min(W / 870.f, H / (Scene.Phone ? 665.f : 900.f));
     const float X = W * .5f - 336 * S, Y = H * .5f - 194 * S;
     DrawRect(FSceneTheme::Alpha(Theme.Ink, .62f), 0, 0, W, H);
     Tile(X - 32 * S, Y - 132 * S, 736 * S, 606 * S, 31 * S, FSceneTheme::Alpha(Theme.Ink, .96f));

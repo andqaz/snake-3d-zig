@@ -5,7 +5,7 @@
 namespace
 {
 // Проецируем границы поля в пространство объектива. Оставляем запас для плодов, табло и подсказки.
-double BoardSpan(const FRotator &Aim, const FVector &Focus, double Distance, double Aspect)
+double BoardSpan(const FRotator &Aim, const FVector &Focus, double Distance, double Aspect, bool Phone = false)
 {
     constexpr double Edge = (FSnakeMatch::Radius + .5) * FSnakeMatch::Pitch;
     double Required = 0;
@@ -15,9 +15,9 @@ double BoardSpan(const FRotator &Aim, const FVector &Focus, double Distance, dou
             for (double Z : {0., 55.})
             {
                 const FVector Local = Rotation.UnrotateVector(FVector(X, Y, Z) - Focus);
-                const double Margin = Local.Z > 0 ? .835 : .92;
+                const double Margin = Phone ? .956 : (Local.Z > 0 ? .835 : .92);
                 const double HalfWidth =
-                    FMath::Max(FMath::Abs(Local.Y) / .94, Aspect * FMath::Abs(Local.Z) / Margin);
+                    FMath::Max(FMath::Abs(Local.Y) / (Phone ? .61 : .94), Aspect * FMath::Abs(Local.Z) / Margin);
                 Required = FMath::Max(Required, HalfWidth * Distance / (Distance + Local.X));
             }
     return Required;
@@ -58,6 +58,20 @@ FVector FHabitat::FrameView(const FSnakeMatch &Match, double Aspect)
         const double Desired = FMath::Max(497., Aspect * (463 + 19 * Lift)) * (1.025 - .025 * Bite);
         Span = FMath::Max(Desired, BoardSpan(Aim, Focus, Distance, Aspect));
     }
+    if (Phone && !Showcase)
+    {
+        // На широком дисплее табло уходит в боковой запас, а верх и низ занимает поле.
+        // Уменьшаем перспективное сокращение и сохраняем лёгкое движение камеры.
+        if (Film)
+        {
+            Aim.Pitch = -55 - 2 * sin(.21 * Time);
+            Aim.Yaw *= .32;
+        }
+        Distance = Film ? 2020 + 85 * sin(.24 * Time) : 2020;
+        constexpr double Edge = (FSnakeMatch::Radius + .5) * FSnakeMatch::Pitch;
+        Focus = FVector(-Edge * Edge * Aim.Vector().X / Distance, 0, 16);
+        Span = BoardSpan(Aim, Focus, Distance, Aspect, true);
+    }
     if (!Showcase && !Match.Exploded && Match.Phase == FSnakeMatch::EPhase::Dead)
     {
         const double T = FMath::SmoothStep(0., .96, Match.DefeatAge);
@@ -71,6 +85,9 @@ FVector FHabitat::FrameView(const FSnakeMatch &Match, double Aspect)
     if (!View->GetActorLocation().Equals(Eye) || !View->GetActorRotation().Equals(Aim))
         View->SetActorLocationAndRotation(Eye, Aim);
     auto *Lens = View->GetCameraComponent();
+    // В мобильном браузере адресная строка может изменять высоту после запуска.
+    if (Phone && !FMath::IsNearlyEqual(Lens->AspectRatio, float(Aspect)))
+        Lens->SetAspectRatio(float(Aspect));
     float Fov = FMath::RadiansToDegrees(2 * atan(Span / Distance));
     if (!FMath::IsNearlyEqual(Lens->FieldOfView, Fov))
         Lens->SetFieldOfView(Fov);

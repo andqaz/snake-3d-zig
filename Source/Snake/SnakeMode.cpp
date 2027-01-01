@@ -43,6 +43,12 @@ void ASnakeHUD::BeginPlay()
     Profile.Load();
 #if defined(__EMSCRIPTEN__)
     ApplyWebSelection(Profile);
+    // clang-format off
+    Scene.Phone = MAIN_THREAD_EM_ASM_INT({
+        return navigator.maxTouchPoints > 0 &&
+            (navigator.userAgentData?.mobile || /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent)) ? 1 : 0;
+    }) != 0;
+    // clang-format on
 #endif
     GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"),
                        ProjectVersion, GGameIni);

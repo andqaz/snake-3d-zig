@@ -143,13 +143,18 @@ void ASnakeHUD::Controls()
         return;
     bool Changed = Cursor != FVector2D(Mx, My);
     Cursor = {Mx, My};
-    if (Mx < X || Mx > X + W || My < Y || My >= Y + H * Rows.Num())
+    const int Count = MenuRows();
+    const bool Second = Count < Rows.Num() && Mx >= X + W + 24 * S;
+    if (Second)
+        Mx -= W + 24 * S;
+    const int Visible = Second ? Rows.Num() - Count : Count;
+    if (Mx < X || Mx > X + W || My < Y || My >= Y + H * Visible)
     {
         Held = -1;
         return;
     }
     if (Changed || Pressed)
-        Selection = int((My - Y) / H);
+        Selection = (Second ? Count : 0) + int((My - Y) / H);
     if (Pressed)
         Held = Selection;
     if (Released && Held == Selection)

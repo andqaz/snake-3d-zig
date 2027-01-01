@@ -177,6 +177,10 @@ private:
     bool Celebrating() const;
     /** Рисует залпы справа от границы панели в экранных координатах. */
     void Fireworks(float PanelRight);
+    /** Число строк на колонку для общей геометрии отрисовки и касаний. */
+    int MenuRows() const;
+    /** Горизонтальный отступ от выреза экрана телефона в единицах Canvas. */
+    float SideInset(float Scale) const;
     void Layout(float &X, float &Y, float &W, float &H, float &S) const;
     /** Читает общий указатель для меню и панели языков, включая отпускание пальца. */
     bool ReadPointer(float &X, float &Y, bool &Pressed, bool &Released);

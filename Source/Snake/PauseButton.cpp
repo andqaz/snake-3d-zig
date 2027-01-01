@@ -8,9 +8,9 @@ FBox2D ASnakeHUD::PauseBounds() const
 {
     float X, Y, W, H, Scale;
     Layout(X, Y, W, H, Scale);
-    const float Side = FMath::Max(44.f, 51.f * Scale);
+    const float Side = FMath::Max(44.f, (Scene.Phone ? 65.f : 51.f) * Scale);
     const float Margin = 18.f * Scale;
-    const FVector2D Origin(Canvas->SizeX - Margin - Side, Margin);
+    const FVector2D Origin(Canvas->SizeX - SideInset(Scale) - Side, Margin);
     return FBox2D(Origin, Origin + FVector2D(Side, Side));
 }
 

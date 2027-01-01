@@ -21,6 +21,7 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
     const FColor Ink = Theme.Ink, Paper = Theme.Paper, Light = Theme.Muted, Accent = Theme.Accent;
     const bool Icons = Screen == Page::Home || Screen == Page::NewGame || Screen == Page::Options ||
                        Screen == Page::Pause || Screen == Page::Result || Screen == Page::Audio;
+    const int Count = MenuRows();
     Focus.SetNumZeroed(Rows.Num());
     for (int I = 0; I < Rows.Num(); I++)
     {
@@ -29,7 +30,8 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
         float &F = Focus[I];
         F = FMath::FInterpTo(F, Active ? 1.f : 0.f, GetWorld()->GetDeltaSeconds(), 18);
         const float Enter = FMath::SmoothStep(0., .24, Clock - Opened - .018 * I);
-        float L = X + S * (F * 5 - (1 - Enter) * 23), Cy = Y + (I + .5f) * H + S * (Pressed ? 2 : 0);
+        float L = X + (I / Count) * (W + 24 * S) + S * (F * 5 - (1 - Enter) * 23);
+        float Cy = Y + (I % Count + .5f) * H + S * (Pressed ? 2 : 0);
         float Height = H * .84f, Top = Cy - Height / 2, Round = Height * Theme.Corner;
         auto Tint = [&](FColor A, FColor B) {
             return FMath::Lerp(FLinearColor::FromSRGBColor(A), FLinearColor::FromSRGBColor(B), F);

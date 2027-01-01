@@ -17,6 +17,8 @@ struct FHabitat
     FJuice Juice;
     int Biome = 0;
     double Time = 0;
+    // Только браузер на телефоне. Настольные окна сохраняют обычную проекцию.
+    bool Phone = false;
     bool Showcase = true, Motion = true;
     static constexpr int Cinematic = 3;
     int Angle = 1, FruitKind = 0, ExtraKind = 0;

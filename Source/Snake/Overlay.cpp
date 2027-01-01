@@ -2,6 +2,17 @@
 #include "SnakeMode.h"
 #include "SceneTheme.h"
 #include "Engine/Canvas.h"
+int ASnakeHUD::MenuRows() const
+{
+    return Scene.Phone && Rows.Num() > 6 && Canvas->SizeX >= Canvas->SizeY * 1.45f ? (Rows.Num() + 1) / 2
+                                                                                   : Rows.Num();
+}
+
+float ASnakeHUD::SideInset(float Scale) const
+{
+    return Scene.Phone ? Canvas->SizeX * .063f : 18.f * Scale;
+}
+
 void ASnakeHUD::Layout(float &X, float &Y, float &W, float &H, float &S) const
 {
     S = FMath::Min(Canvas->SizeY / 900.f, Canvas->SizeX / 870.f);
@@ -11,6 +22,28 @@ void ASnakeHUD::Layout(float &X, float &Y, float &W, float &H, float &S) const
         H = 60 * S;
         X = (Canvas->SizeX - W) * .5f;
         Y = Canvas->SizeY * .5f + 330 * S;
+        return;
+    }
+    if (Scene.Phone)
+    {
+        if (Screen == Page::Play)
+        {
+            S = FMath::Min(Canvas->SizeY / 535.f, Canvas->SizeX / 1030.f);
+            X = Y = W = H = 0;
+            return;
+        }
+        const int Count = MenuRows();
+        const bool Split = Count < Rows.Num();
+        const float Needed = FMath::Max(600.f, 210.f + 68.f * Count);
+        S = FMath::Min(Canvas->SizeY / Needed, Canvas->SizeX / (Split ? 1150.f : 870.f));
+        W = 478 * S;
+        H = 68 * S;
+        X = Split ? (Canvas->SizeX - 2 * W - 24 * S) * .5f : Canvas->SizeX * .072f;
+        Y = Canvas->SizeY * .5f + (Screen == Page::Home ? -18.f
+                                   : Screen == Page::Result
+                                       ? 30.f
+                                       : (Screen == Page::Pause ? 85.f : 65.f) - 34.f * Count) *
+                                      S;
         return;
     }
     X = FMath::Min(Canvas->SizeX * .072f, 138 * S);
@@ -35,14 +68,14 @@ void ASnakeHUD::Overlay()
     }
     if (Screen == Page::Play)
     {
-        if (Match.Phase == FSnakeMatch::EPhase::Ready)
+        if (!Scene.Phone && Match.Phase == FSnakeMatch::EPhase::Ready)
         {
             const TCHAR *Keys[] = {TEXT("Стрелки + WASD"), TEXT("Стрелки"), TEXT("WASD"), TEXT("Свои клавиши")};
             Text(Languages.Translate(Keys[Profile.Values[FSnakeProfile::Scheme]]) + TEXT("     /     Esc — ") +
                      Languages.Translate(TEXT("Пауза")),
                  Width * .5f, Height - 18 * S, 18 * S, Paper, true, true);
         }
-        ScoreBar(18 * S, 18 * S, S);
+        ScoreBar(SideInset(S), 18 * S, S);
         ResultFX(S);
         if (Match.Phase == FSnakeMatch::EPhase::Ready || Match.Phase == FSnakeMatch::EPhase::Moving)
             DrawPauseButton();
@@ -56,6 +89,8 @@ void ASnakeHUD::Overlay()
     }
     float Fade = FMath::SmoothStep(0., .22, Clock - Opened);
     float End = X + W + 440 * S;
+    if (MenuRows() < Rows.Num())
+        End += W + 24 * S;
     for (int I = 0; I < 160; I++)
     {
         float T = I / 160.f, A = 1 - FMath::SmoothStep((X + W * .55f) / End, 1.f, T);
@@ -97,17 +132,17 @@ void ASnakeHUD::Overlay()
         ScoreBar(X, Y - 56 * S, S * .88f);
     Buttons(X, Y, W, H, S);
     if (Screen == Page::Keys)
-        Text(TEXT("Выберите направление, чтобы сменить клавишу"), X, Y + H * Rows.Num() + 26 * S, 17 * S, Muted,
+        Text(TEXT("Выберите направление, чтобы сменить клавишу"), X, Y + H * MenuRows() + 26 * S, 17 * S, Muted,
              false, false, W);
     if (Screen == Page::Graphics)
-        Text(TEXT("Трассировка лучей доступна с высокого качества"), X, Y + H * Rows.Num() + 21 * S, 16 * S, Muted,
+        Text(TEXT("Трассировка лучей доступна с высокого качества"), X, Y + H * MenuRows() + 21 * S, 16 * S, Muted,
              false, false, W);
-    if (Screen == Page::NewGame)
+    if (!Scene.Phone && Screen == Page::NewGame)
         Text(TEXT("Enter   Выбрать       /       Влево и вправо   Изменить"), X, Height - 56 * S, 16 * S, Muted,
              false, false, W);
     if (Screen == Page::Home)
     {
-        const float Right = Width - 24 * S;
+        const float Right = Width - (Scene.Phone ? SideInset(S) : 24 * S);
         Text(Languages.Translate(TEXT("Версия")) + TEXT(" ") + ProjectVersion, Right, Height - 41 * S, 15 * S,
              Gold, false, false, 410 * S, true);
         Text(TEXT("Copyright © 2026, Andrey Komarov. All Rights Reserved."), Right, Height - 22 * S, 14 * S, Paper,
