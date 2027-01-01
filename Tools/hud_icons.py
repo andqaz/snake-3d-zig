@@ -259,6 +259,21 @@ def icon(i):
             *BLUE,
             radius=13,
         )
+    elif i == 26:
+        def fuse(d):
+            points = [(63, 38), (74, 18), (84, 15), (101, 26)]
+            d.line(points, 255, 9, joint="curve")
+
+        m.paint(fuse, *GOLD, radius=3)
+        m.poly([(49, 40), (58, 22), (82, 34), (73, 52)], *GOLD, metallic=True)
+        m.oval((10, 32, 96, 117), "92cafa", "121b39", radius=20, metallic=True)
+        m.oval((14, 35, 92, 111), "546e96", "091025", radius=22, depth=1)
+        m.oval((28, 46, 44, 57), "ffffff", "85cdff", depth=0)
+        m.poly([(52, 58), (65, 58), (61, 82), (54, 82)], *GOLD, radius=3, depth=1)
+        m.oval((51, 87, 63, 99), *GOLD, depth=1)
+        rays = [polar(101, 26, 21 if j % 2 == 0 else 9, j * math.pi / 6) for j in range(12)]
+        m.poly(rays, "ffda43", "ff4811", radius=2, depth=2)
+        m.oval((95, 20, 107, 32), "ffffff", "fff16c", depth=0)
     return m.image
 
 
@@ -345,7 +360,7 @@ if __name__ == "__main__":
     target = Path(__file__).resolve().parents[1] / "Saved" / "Hud"
     target.mkdir(parents=True, exist_ok=True)
     sheet = Image.new("RGBA", (1024, 2048))
-    for i in range(26):
+    for i in range(27):
         sheet.paste(icon(i), (128 * (i % 8), 128 * (i // 8)))
     for i in range(5):
         sheet.paste(letters(i), (0, 512 + i * 256))

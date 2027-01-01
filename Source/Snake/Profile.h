@@ -52,10 +52,11 @@ struct FSnakeProfile
         EffectsOn,
         NatureOn,
         RainOn,
+        Bombs,
         Count
     };
-    int Values[Count] = {0, 1, 3, 3, 3, 5, 1, 1, 2, 3, 1, 4, 7, 0, 1, 4, 5,
-                         5, 0, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    int Values[Count] = {0, 1, 3, 3, 3, 5, 1, 1, 2, 3, 1, 4, 7, 0, 1, 4, 5, 5,
+                         0, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0};
     static constexpr int Max[Count] = {Biomes::Count - 1,
                                        2,
                                        3,
@@ -79,6 +80,7 @@ struct FSnakeProfile
                                        3,
                                        1,
                                        4,
+                                       1,
                                        1,
                                        1,
                                        1,

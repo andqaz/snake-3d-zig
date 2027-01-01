@@ -30,6 +30,17 @@ void ASnakeHUD::Verify()
             TestWeather.Select(FSnakeWeather::Automatic);
             check(TestWeather.Advance(.25) && TestWeather.Current() == Expected);
         }
+        for (int Round = 0; Round < 32; ++Round)
+        {
+            const auto Before = TestWeather.Current();
+            check(TestWeather.BeginRound() && TestWeather.Current() != Before);
+            check(!TestWeather.Advance(299.9));
+        }
+        for (int Fixed = FSnakeWeather::Dry; Fixed < FSnakeWeather::Automatic; ++Fixed)
+        {
+            TestWeather.Select(Fixed);
+            check(!TestWeather.BeginRound() && TestWeather.Current() == Fixed);
+        }
         TestWeather.Select(FSnakeWeather::Rain);
         check(!TestWeather.Advance(900) && TestWeather.Current() == FSnakeWeather::Rain);
         UE_LOG(LogTemp, Display, TEXT("Automatic weather passed"));
@@ -139,6 +150,40 @@ void ASnakeHUD::Verify()
     auto Shot = [](const TCHAR *Name) {
         FScreenshotRequest::RequestScreenshot(FString(Name) + TEXT(".png"), true, false);
     };
+    if (FParse::Param(FCommandLine::Get(), TEXT("SnakePickupCheck")))
+    {
+        const int Part = (Frame - 2) % 112;
+        const int World = (Frame - 2) / 112;
+        if (World >= Biomes::Count)
+        {
+            UE_LOG(LogTemp, Display, TEXT("Pickup scenes passed"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        if (Part == 0)
+        {
+            Profile.Values[FSnakeProfile::World] = World;
+            Profile.Values[FSnakeProfile::Weather] = FSnakeWeather::Dry;
+            Apply();
+            StartRound();
+            Match.EnableBombs(true);
+            Match.Food = {4, 3};
+            Match.Heart = {{-2, -2}, 8.};
+            Match.Bomb = {{2, 0}, 6.};
+        }
+        if (Part == 106)
+            Shot(*FString::Printf(TEXT("Settled%d"), World));
+        if (Part == 20)
+            Shot(*FString::Printf(TEXT("Items%d"), World));
+        if (Part == 28)
+            Match.Turn({1, 0});
+        if (Part == 49)
+        {
+            check(Match.Exploded);
+            Shot(*FString::Printf(TEXT("Wrappers%d"), World));
+        }
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("SnakeContactCheck")))
     {
         if (Frame == 2)
@@ -178,6 +223,44 @@ void ASnakeHUD::Verify()
     }
     switch (Frame)
     {
+    case 12:
+        Choose(1);
+        break;
+    case 34:
+        Shot(TEXT("NewGame"));
+        break;
+    case 36: {
+        using Opt = FSnakeProfile;
+        const auto Initial = Profile;
+        const int Expected[] = {Opt::World, Opt::Weather, Opt::Speed, Opt::Obstacles, Opt::Bombs};
+        for (const auto Id : Expected)
+        {
+            Selection = Rows.IndexOfByPredicate([Id](const Row &Entry) { return Entry.Id == Id; });
+            check(Selection > 0);
+            Choose(1);
+        }
+        Selection = 5;
+        Choose(1);
+        check(Screen == Page::Lighting);
+        Selection = 1;
+        Choose(1);
+        Return();
+        check(Screen == Page::NewGame && Rows[Selection].Id == DaySettings);
+        Return();
+        check(Screen == Page::Home);
+        Opt Saved;
+        Saved.Load();
+        for (const auto Id : Expected)
+            check(Saved.Values[Id] == Profile.Values[Id] && Saved.Values[Id] != Initial.Values[Id]);
+        check(Saved.Values[Opt::TimeOfDay] == Profile.Values[Opt::TimeOfDay] &&
+              Saved.Values[Opt::TimeOfDay] != Initial.Values[Opt::TimeOfDay]);
+        Profile = Initial;
+        Profile.Save();
+        Apply();
+        BuildRows();
+        UE_LOG(LogTemp, Display, TEXT("New game preferences passed"));
+        break;
+    }
     case 64:
         Shot(TEXT("Snake64"));
         break;
@@ -187,8 +270,13 @@ void ASnakeHUD::Verify()
     case 83:
         Shot(TEXT("Graphics"));
         break;
+    case 85:
+        Open(Page::Home);
+        Choose(1);
+        break;
     case 87:
-        StartRound();
+        Choose(1);
+        check(Screen == Page::Play);
         Match.Turn({1, 0});
         break;
     case 110:
@@ -253,13 +341,31 @@ void ASnakeHUD::Verify()
     case 292:
         Open(Page::Home);
         break;
+    case 434:
+        Open(Page::Home);
+        Choose(1);
+        check(Screen == Page::NewGame && Selection == 0 && Rows.Num() == 8 && Rows[0].Id == Start);
+        check(Profile.Values[FSnakeProfile::Bombs] == 0);
+        Selection = Rows.IndexOfByPredicate([](const Row &Entry) { return Entry.Id == FSnakeProfile::Bombs; });
+        check(Selection != INDEX_NONE);
+        Choose(1);
+        break;
+    case 439: {
+        FSnakeProfile LoadedBombs;
+        LoadedBombs.Load();
+        check(LoadedBombs.Values[FSnakeProfile::Bombs] == 1);
+        Shot(TEXT("BombSetting"));
+        Choose(1);
+        check(Profile.Values[FSnakeProfile::Bombs] == 0);
+        break;
+    }
     case 440:
         Open(Page::Options);
         Selection = 1;
         Choose(1);
         check(Screen == Page::Audio);
         check(Profile.Values[FSnakeProfile::Camera] == FHabitat::Cinematic);
-        for (int I = FSnakeProfile::AllSound; I < FSnakeProfile::Count; ++I)
+        for (int I = FSnakeProfile::AllSound; I <= FSnakeProfile::RainOn; ++I)
             check(Profile.Values[I] == 1);
         Selection = 0;
         Choose(1);
@@ -333,6 +439,8 @@ void ASnakeHUD::Verify()
         Shot(TEXT("Viper"));
         break;
     case 915:
+        Choose(1);
+        check(Screen == Page::NewGame);
         Selection = 1;
         Choose(1);
         check(Scene.Biome == Biomes::North);
@@ -432,7 +540,7 @@ void ASnakeHUD::Verify()
         Shot(TEXT("MawSeam"));
         break;
     case 1844: {
-        Open(Page::Home);
+        Open(Page::NewGame);
         Selection = 4;
         Choose(1);
         FSnakeProfile Loaded;
@@ -500,6 +608,14 @@ void ASnakeHUD::Verify()
         Profile.Values[FSnakeProfile::Camera] = FHabitat::Cinematic;
         Apply();
         StartRound();
+        {
+            const auto PreviousWeather = Scene.Climate.Current();
+            StartRound();
+            check(Scene.Climate.Current() != PreviousWeather);
+        }
+        // Начальная точка для детерминированных снимков пятиминутного цикла.
+        Scene.Climate.Select(FSnakeWeather::Dry);
+        Apply();
         check(!Scene.Climate.Advance(299.9));
         Return();
         break;

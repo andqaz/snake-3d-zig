@@ -43,7 +43,8 @@ void ASnakeHUD::BiteSound()
     const float Gain = Profile.Effect(FSnakeProfile::FruitFX) * .085f;
     if (Gain <= 0)
         return;
-    const int Index = Scene.FruitKind * 2 + (Scene.Climate.Wetness >= .5f ? 1 : 0);
+    const int Index = (Match.Extra.At(Match.Cells[0] + Match.Direction) ? Scene.ExtraKind : Scene.FruitKind) * 2 +
+                      (Scene.Climate.Wetness >= .5f ? 1 : 0);
     if (!FruitClips.IsValidIndex(Index) || !FruitClips[Index])
         return;
     BiteChannels.RemoveAll([](const TObjectPtr<UAudioComponent> &Voice) { return !IsValid(Voice.Get()); });

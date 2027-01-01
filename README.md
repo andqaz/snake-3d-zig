@@ -6,6 +6,8 @@
 
 Take a short snake across a 15 × 15 board. Every fruit adds a little more tail to steer around. Can you fill all 225 squares? Watch for walls rising from the ground, or switch them off for a classic run.
 
+New Game saves your setup. A second fruit appears periodically, and uncollected fruit changes position. Pick up a heart after every ten fruits to shorten your snake by two segments. Enable bombs for an extra challenge.
+
 Explore five habitats, each with its own creature, seven fruits and three music tracks. In the dunes, guide a sandworm through shifting sand. Set a time of day or follow the sun, change the weather and choose your camera. Your records stay on your device. The desktop game and the website support 21 languages.
 
 | Red Canyon | Northern Slate |

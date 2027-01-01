@@ -13,7 +13,7 @@ const TCHAR *Names[] = {
     TEXT("Weather"),   TEXT("Ambience"),  TEXT("Nature"),      TEXT("Obstacles"),   TEXT("AutoGraphics"),
     TEXT("TimeOfDay"), TEXT("DayCycle"),  TEXT("CycleLength"), TEXT("AllSound"),    TEXT("Hiss"),
     TEXT("FruitFX"),   TEXT("WallFX"),    TEXT("MenuFX"),      TEXT("RecordFX"),    TEXT("DefeatFX"),
-    TEXT("MusicOn"),   TEXT("EffectsOn"), TEXT("NatureOn"),    TEXT("RainOn")};
+    TEXT("MusicOn"),   TEXT("EffectsOn"), TEXT("NatureOn"),    TEXT("RainOn"),      TEXT("Bombs")};
 static_assert(UE_ARRAY_COUNT(Names) == FSnakeProfile::Count);
 FString File()
 {

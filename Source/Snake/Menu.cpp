@@ -39,15 +39,22 @@ void ASnakeHUD::BuildRows()
         return;
     case Page::Home:
         Heading = TEXT("SNAKE");
+        Add(TEXT("Новая игра"), ConfigureRound);
+        Add(TEXT("Рекорды"), Board);
+        Add(TEXT("Настройки"), Settings);
+        Add(TEXT("Выйти"), Exit);
+        return;
+    case Page::NewGame:
+        Heading = TEXT("Новая игра");
         Add(TEXT("Играть"), Start);
         Option(TEXT("Мир"), Opt::World, Biomes::Names);
         Option(TEXT("Погода"), Opt::Weather, Skies);
         Option(TEXT("Скорость"), Opt::Speed, Speed);
         Option(TEXT("Препятствия"), Opt::Obstacles, Toggle);
-        Add(TEXT("Рекорды"), Board);
-        Add(TEXT("Настройки"), Settings);
-        Add(TEXT("Выйти"), Exit);
-        return;
+        Add(TEXT("Время суток"), DaySettings,
+            Profile.Values[Opt::DayCycle] ? TEXT("Авто") : Phases[Profile.Values[Opt::TimeOfDay]]);
+        Option(TEXT("Бомбы"), Opt::Bombs, Toggle);
+        break;
     case Page::Pause:
         Heading = TEXT("Пауза");
         Add(TEXT("Продолжить"), Resume);
@@ -68,7 +75,6 @@ void ASnakeHUD::BuildRows()
         Add(TEXT("Звук"), Sound);
         Add(TEXT("Управление"), Input);
         Add(TEXT("Язык"), Locale, Languages.Names[Languages.Current]);
-        Add(TEXT("Время суток"), DaySettings);
         break;
     case Page::Lighting:
         Heading = TEXT("Время суток");
@@ -136,6 +142,11 @@ void ASnakeHUD::Open(Page Next)
         else
             Channel->SetPaused(Next != Page::Play);
     };
+    for (auto &Voice : SalvoChannels)
+        if (IsValid(Voice.Get()) && Voice->IsPlaying())
+            Voice->FadeOut(.08f, 0);
+    SalvoChannels.Reset();
+    PreviousSalvoTime = -1;
     SyncEffect(WallChannel);
     SyncEffect(HissChannel);
     for (auto &Voice : BiteChannels)
@@ -190,6 +201,13 @@ void ASnakeHUD::Return()
         Paused = false;
         Open(Page::Play);
     }
+    else if (Screen == Page::Lighting)
+    {
+        Open(Page::NewGame);
+        Selection = Rows.IndexOfByPredicate([](const Row &Entry) { return Entry.Id == DaySettings; });
+    }
+    else if (Screen == Page::NewGame)
+        Open(Page::Home);
     else if (Screen == Page::Options)
         Open(Paused ? Page::Pause : Page::Home);
     else if (Screen == Page::Records || Screen == Page::Result)
@@ -247,6 +265,9 @@ void ASnakeHUD::Choose(int Step)
     else
         switch (Id)
         {
+        case ConfigureRound:
+            Open(Page::NewGame);
+            break;
         case Start:
             StartRound();
             break;

@@ -3,21 +3,36 @@
  * Траектории вычисляются по времени открытия страницы без таймеров и акторов сцены.
  */
 #include "SnakeMode.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 
 namespace
 {
+enum class ESalvoClip
+{
+    Rise,
+    Pop,
+    Bloom,
+    Finale
+};
 struct FSalvo
 {
     float Start, X, Y, Radius;
     FColor Color;
+    ESalvoClip Burst;
+    float Pitch;
 };
 const FSalvo Salvos[] = {
-    {.16f, .42f, .33f, .28f, {255, 179, 48}},   {.66f, .75f, .46f, .235f, {53, 226, 255}},
-    {1.14f, .25f, .56f, .205f, {255, 73, 103}}, {1.94f, .68f, .25f, .202f, {255, 137, 43}},
-    {2.14f, .41f, .39f, .314f, {255, 209, 91}},
+    {.16f, .42f, .33f, .28f, {255, 179, 48}, ESalvoClip::Bloom, 1.02f},
+    {.66f, .75f, .46f, .235f, {53, 226, 255}, ESalvoClip::Pop, .94f},
+    {1.14f, .25f, .56f, .205f, {255, 73, 103}, ESalvoClip::Pop, 1.09f},
+    {1.94f, .68f, .25f, .202f, {255, 137, 43}, ESalvoClip::Bloom, 1.13f},
+    {2.14f, .41f, .39f, .314f, {255, 209, 91}, ESalvoClip::Finale, 1.f},
 };
+constexpr float LiftTime = .52f;
 constexpr float Lifetime = 1.65f;
 
 // Один радиальный профиль служит ядром искры и вытягивается вдоль её следа.
@@ -45,6 +60,36 @@ UTexture2D *MakeSpark()
 }
 } // namespace
 
+void ASnakeHUD::LoadSalvoAudio()
+{
+    for (const TCHAR *Name : {TEXT("SalvoRise"), TEXT("SalvoPop"), TEXT("SalvoBloom"), TEXT("SalvoFinale")})
+    {
+        const FString Path = FString::Printf(TEXT("/Game/Sounds/%s.%s"), Name, Name);
+        SalvoClips.Add(LoadObject<USoundWave>(nullptr, *Path));
+    }
+}
+
+void ASnakeHUD::UpdateSalvoAudio(double Age)
+{
+    const float Gain = Profile.Effect(FSnakeProfile::RecordFX) * .072f;
+    auto Trigger = [&](ESalvoClip Clip, float At, float Pitch, float Offset) {
+        if (Gain <= 0 || PreviousSalvoTime >= At || Age < At || !SalvoClips[int(Clip)])
+            return;
+        if (auto *Voice = UGameplayStatics::SpawnSound2D(this, SalvoClips[int(Clip)], Gain, Pitch, Offset))
+            SalvoChannels.Add(Voice);
+    };
+    for (const FSalvo &Shell : Salvos)
+    {
+        // Первая ракета уже летит при открытии экрана. Обрезаем начало свиста,
+        // чтобы его конец совпал со вспышкой даже на первом коротком взлёте.
+        const float Launch = FMath::Max(0.f, Shell.Start - LiftTime);
+        if (Age < Shell.Start)
+            Trigger(ESalvoClip::Rise, Launch, 1.f, FMath::Max(0.f, LiftTime + float(Age) - Shell.Start));
+        Trigger(Shell.Burst, Shell.Start, Shell.Pitch, 0);
+    }
+    PreviousSalvoTime = Age;
+}
+
 bool ASnakeHUD::Celebrating() const
 {
     return Screen == Page::Result && NewRecord && Match.Phase == FSnakeMatch::EPhase::Dead &&
@@ -57,6 +102,7 @@ void ASnakeHUD::Fireworks(float PanelRight)
         SparkTexture = MakeSpark();
     if (!SparkTexture)
         return;
+    UpdateSalvoAudio(Clock - Opened);
     const float Room = Canvas->SizeX - PanelRight;
     const float Size = FMath::Min(Room, float(Canvas->SizeY));
     const float Unit = Size / 900.f;
@@ -77,7 +123,7 @@ void ASnakeHUD::Fireworks(float PanelRight)
     for (const auto &Shell : Salvos)
     {
         const float T = Clock - Opened - Shell.Start;
-        if (T < -.52f || T >= Lifetime)
+        if (T < -LiftTime || T >= Lifetime)
             continue;
         const FVector2D Center(PanelRight + Room * Shell.X, Canvas->SizeY * Shell.Y);
         const FLinearColor Tint = FLinearColor::FromSRGBColor(Shell.Color);

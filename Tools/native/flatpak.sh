@@ -19,6 +19,8 @@ build=$work/build
 files=$build/files
 mkdir -p "$files/bin" "$build/var"
 tar -xzf "$archive" -C "$files"
+# При выпуске включаем локализованные заметки из распакованного архива Notes.
+if [[ -d notes ]]; then cp -r notes "$files/ZIG/ReleaseNotes"; fi
 binary=$files/ZIG/Snake/Binaries/$platform/Snake-$platform-Shipping
 test -x "$binary"
 test -x "$files/ZIG/Snake.sh"

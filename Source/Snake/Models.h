@@ -6,6 +6,10 @@
 #include "Surface.h"
 namespace SnakeArt
 {
+/// Добавляет активные предметы и искры фитиля в буферы сцены.
+void Pickups(const FSnakeMatch &G, int World, FSurface &Details, FSurface &Light);
+/// Заменяет тело разлетающимися фантиками при проглатывании бомбы.
+void Wrappers(const FSnakeMatch &G, FSurface &M, FSurface &Glow);
 /// Добавляет поднимающиеся плиты и осыпь в координатах выбранного мира.
 void RockWall(FSurface &M, FSurface &Dust, const FSnakeWall &Wall, int Biome, FRotator Camera);
 /// Формирует степное поле и передаёт растительность в ветровой материал.

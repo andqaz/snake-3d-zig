@@ -12,17 +12,17 @@ struct FHabitat
     FDaylight Lighting;
     UProceduralMeshComponent *Stone = nullptr, *Plants = nullptr, *Body = nullptr, *Eyes = nullptr,
                              *Barrier = nullptr, *Wake = nullptr, *Dust = nullptr, *Produce = nullptr,
-                             *Glow = nullptr;
+                             *ExtraProduce = nullptr, *Glow = nullptr;
     FSnakeWeather Climate;
     FJuice Juice;
     int Biome = 0;
     double Time = 0;
     bool Showcase = true, Motion = true;
     static constexpr int Cinematic = 3;
-    int Angle = 1, FruitKind = 0;
+    int Angle = 1, FruitKind = 0, ExtraKind = 0;
     UMaterialInstanceDynamic *WindMaterial = nullptr;
     bool MenuWake = false;
-    int LoadedFruit = INDEX_NONE;
+    int LoadedFruit = INDEX_NONE, LoadedExtra = INDEX_NONE;
 
 private:
     void UploadPlants(FSurface &Leaves);

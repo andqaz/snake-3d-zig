@@ -24,12 +24,12 @@ bool Reachable(const FSnakeMatch &Game, const TArray<FIntPoint> &Wall)
             const FIntPoint P = Queue[I] + D;
             if (abs(P.X) > R || abs(P.Y) > R || Seen[Index(P)])
                 continue;
-            if (P == Game.Food)
-                return true;
+            if (Game.Bomb.At(P))
+                continue;
             Seen[Index(P)] = true;
             Queue.Add(P);
         }
-    return false;
+    return Seen[Index(Game.Food)] && (!Game.Extra.Left || Seen[Index(Game.Extra.Cell)]);
 }
 bool Place(const FSnakeMatch &G, TArray<FIntPoint> &Out)
 {
@@ -53,7 +53,7 @@ bool Place(const FSnakeMatch &G, TArray<FIntPoint> &Out)
         {
             const FIntPoint P = Start + Along * FMath::Min(I, Length - 1) + Across * FMath::Max(0, I - Length + 1);
             if (abs(P.X) > Limit || abs(P.Y) > Limit || P.X * Away.X + P.Y * Away.Y < 1 || Distance(P, Head) < 8 ||
-                Distance(P, G.Food) < 3 ||
+                Distance(P, G.Food) < 3 || (G.Extra.Left > 0 && Distance(P, G.Extra.Cell) < 3) || G.HasPickup(P) ||
                 G.Cells.ContainsByPredicate([&](FIntPoint Cell) { return Distance(Cell, P) < 3; }))
                 break;
             Candidate.Add(P);
@@ -81,7 +81,7 @@ void FSnakeWall::Advance(const FSnakeMatch &Game, double Delta)
         Delay -= Delta;
         if (Delay > 0)
             return;
-        if (Game.Cells.Num() > FSnakeMatch::MaxScore - 16 || !Place(Game, Cells))
+        if (Game.Cells.Num() > FSnakeMatch::GrowthCapacity - 16 || !Place(Game, Cells))
         {
             Delay = 6;
             return;

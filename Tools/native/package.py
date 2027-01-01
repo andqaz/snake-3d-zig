@@ -74,6 +74,15 @@ def collect(target: str) -> dict[Path, Path]:
             # На ARM64 движок сначала открывает системную libvulkan.so.1.
             if target == "LinuxArm64" and path.name == "libvulkan.so" and machine == 62:
                 continue
+            # В комплекте MsQuic имя без версии — скрипт линковщика GNU.
+            # Целевую библиотеку .so.2 проверяем обычным путём при обходе.
+            if (
+                path.name == "libmsquic.so"
+                and path.read_bytes().strip() == b"INPUT (libmsquic.so.2)"
+                and path.with_name("libmsquic.so.2").is_file()
+            ):
+                files[rel] = path
+                continue
             if elf[:4] != b"\x7fELF" or machine != (
                 183 if target == "LinuxArm64" else 62
             ):

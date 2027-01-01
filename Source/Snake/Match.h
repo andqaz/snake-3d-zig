@@ -8,7 +8,46 @@ struct FSnakeMatch
 {
     static constexpr int Radius = 7;
     static constexpr int StartLength = 4;
-    static constexpr int MaxScore = (Radius * 2 + 1) * (Radius * 2 + 1) - StartLength;
+    static constexpr int GrowthCapacity = (Radius * 2 + 1) * (Radius * 2 + 1) - StartLength;
+    static constexpr int HeartInterval = 10, Shrink = 2;
+    // Каждые десять очков могут занять лишь восемь клеток при сборе всех сердец.
+    static constexpr int MaxScore = GrowthCapacity + GrowthCapacity / (HeartInterval - Shrink) * Shrink;
+    /// Временный предмет занимает клетку только до истечения игрового времени.
+    struct FPickup
+    {
+        FIntPoint Cell = FIntPoint::ZeroValue;
+        double Left = 0;
+        bool At(FIntPoint P) const
+        {
+            return Left > 0 && Cell == P;
+        }
+    };
+    FPickup Heart, Bomb, Extra;
+    double FoodAge = 10, ExtraAge = 0;
+    double FoodLeft = 29;
+    /// Проверяет обе цели, включая дополнительную только во время её активности.
+    bool HasFruit(FIntPoint P) const
+    {
+        return P == Food || Extra.At(P);
+    }
+    /// Масштаб появления и мягкого предупреждения перед сменой позиции.
+    double FruitScale(bool Secondary) const;
+    bool Exploded = false;
+    double HeartAge = 10;
+    /// Переключает бомбы без сброса действующего таймера при изменении других настроек.
+    void EnableBombs(bool Enabled);
+    /// Проверяет занятость клетки предметами для размещения фруктов и стен.
+    bool HasPickup(FIntPoint P) const
+    {
+        return Heart.At(P) || Bomb.At(P);
+    }
+    /// Возвращает силу захвата предмета во время движения головы к его клетке.
+    double IntakeAt(FIntPoint P) const
+    {
+        return Cells[0] + Direction == P && (Phase == EPhase::Moving || Phase == EPhase::Pause)
+                   ? FMath::SmoothStep(.18, 1., Fraction)
+                   : 0.;
+    }
     /// Продолжительность шага при нормальной скорости в секундах.
     double StepSeconds() const
     {
@@ -37,12 +76,22 @@ struct FSnakeMatch
     {
         return FMath::Min(Delta * Rate, .09) / StepSeconds();
     }
+    /// Возвращает ближайшую цель по ходу движения для анимации челюстей.
+    double Approach() const
+    {
+        if (Phase == EPhase::Moving || Phase == EPhase::Pause)
+            for (int I = 1; I <= 3; ++I)
+            {
+                const auto P = Cells[0] + Direction * I;
+                if (HasFruit(P) || HasPickup(P))
+                    return 3 - I + Fraction;
+            }
+        return 0;
+    }
     /// Доля захвата плода до прохождения центра клетки.
     double Catch() const
     {
-        return Cells[0] + Direction == Food && (Phase == EPhase::Moving || Phase == EPhase::Pause)
-                   ? FMath::SmoothStep(.18, 1., Fraction)
-                   : 0.;
+        return HasFruit(Cells[0] + Direction) ? IntakeAt(Cells[0] + Direction) : 0.;
     }
     /// Ставит перпендикулярный поворот в очередь, запускает неподвижную змейку.
     void Turn(FIntPoint D);
@@ -66,6 +115,14 @@ struct FSnakeMatch
     FVector Link(int Index) const;
 
 private:
+    double ExtraDelay = 0;
+    void UpdateFruit(double Delta);
+    bool PlaceTimedFruit(bool Secondary);
+    void ResetExtra();
+    TMap<FIntPoint, FIntPoint> ReachableCells() const;
+    double BombDelay = -1;
+    void UpdatePickups(double Delta);
+    bool PlacePickup(FPickup &Item, bool Hazard);
     bool Blocked(FIntPoint Next) const;
     bool StopAtContact();
 };

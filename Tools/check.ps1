@@ -20,10 +20,10 @@ if($Juice){
         foreach($phase in 'Flight','Impact','Trail','Soak','Fade','Clean'){"Juice${scene}_$phase"}
     }
 }else{
-    foreach($message in 'Fruit audio passed: 70 stereo clips','Fruit shadows passed','Daylight and skin motion passed','Automatic weather passed','Cinematic weather passed','Fireworks passed','Round history passed','HUD atlases passed','First language selection passed','All languages passed','Snake rules passed','Wall rules passed','Feeding and fruit catalog passed','World audio passed','Snake menu and profile passed','Weather transitions passed','Dune and timer passed','Ray tracing is enabled'){
+    foreach($message in 'Pickup rules passed','Pickup audio passed','Fruit audio passed: 70 stereo clips','Fruit shadows passed','Daylight and skin motion passed','Automatic weather passed','Cinematic weather passed','Fireworks passed','Round history passed','HUD atlases passed','First language selection passed','All languages passed','Snake rules passed','Wall rules passed','Feeding and fruit catalog passed','World audio passed','Snake menu and profile passed','Weather transitions passed','Dune and timer passed','Ray tracing is enabled'){
         if(!(Select-String -Path $log -SimpleMatch $message)){throw "Нет подтверждения $message"}
     }
-    $names=@('DaySettings','CameraStart','CameraMist','CameraRain','TiedResult','Salute','Finale','AfterSalute','Snake64','Snake110','Snake165','Snake213','Menu','Graphics','Record','Result','Bite','Fall','Records','Fruit0','Fruit1','Fruit2','Fruit3','Fruit4','Fruit5','Fruit6','Audio','Controls','Language','RainHome','RainField','RainLater','RainOnly','Fog','Viper','Adder','Worm','Dunes','Attack','Swallow','DuneResult','Rise','Intake','DuneAudio','RiseDown','RiseUp','RiseLeft','SandBend','MawSeam','WallOption','SteppeMenu','History')
+    $names=@('NewGame','BombSetting','DaySettings','CameraStart','CameraMist','CameraRain','TiedResult','Salute','Finale','AfterSalute','Snake64','Snake110','Snake165','Snake213','Menu','Graphics','Record','Result','Bite','Fall','Records','Fruit0','Fruit1','Fruit2','Fruit3','Fruit4','Fruit5','Fruit6','Audio','Controls','Language','RainHome','RainField','RainLater','RainOnly','Fog','Viper','Adder','Worm','Dunes','Attack','Swallow','DuneResult','Rise','Intake','DuneAudio','RiseDown','RiseUp','RiseLeft','SandBend','MawSeam','WallOption','SteppeMenu','History')
     foreach($code in ((Get-Content "$project/Content/Interface/languages.tsv" -First 1) -split "`t")){$names+="Locale_$code"}
     foreach($tick in 0..5){$names+="SkinTurn$tick"}
     foreach($world in 0..4){
@@ -44,10 +44,13 @@ if($Playback){
     $audioLog=Join-Path $profile 'playback.log'
     $audioRun=Start-Process -WindowStyle Hidden -PassThru -Wait -FilePath $exe -ArgumentList "-RenderOffscreen -windowed -ResX=960 -ResY=600 -UserDir=$profile -abslog=$audioLog -dx12 -SnakeCheck -SnakeAudioCheck -enablesound -muteaudio -unattended -nosplash"
     if($audioRun.ExitCode -ne 0 -or !(Select-String -Path $audioLog -SimpleMatch 'Playback passed') -or (Select-String -Path $audioLog -Pattern 'Error:|Fatal error|Assertion failed')){throw "Ошибка проверки звука в $audioLog"}
+    if(!(Select-String -Path $audioLog -SimpleMatch 'Firework audio passed')){
+        throw "Не пройдена проверка звука фейерверков в $audioLog"
+    }
     foreach($world in 0..4){
         if(!(Select-String -Path $audioLog -SimpleMatch "Snake voice passed world $world")){
             throw "Нет подтверждения звука существа в мире $world"
         }
     }
-    Get-Content $audioLog | Select-String 'Audio transition passed|Snake voice passed|Playback passed'
+    Get-Content $audioLog | Select-String 'Audio transition passed|Snake voice passed|Firework audio passed|Playback passed'
 }

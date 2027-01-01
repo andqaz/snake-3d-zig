@@ -21,16 +21,7 @@ FPose Pose(const FSnakeMatch &G, double Time, bool Showcase)
     const auto Up = FVector::UpVector;
     const FVector Forward = (G.Link(0) - G.Link(1)).GetSafeNormal();
     const double Fall = G.Phase == FSnakeMatch::EPhase::Dead ? FMath::SmoothStep(0., .88, G.DefeatAge) : 0;
-    double Approach = 0;
-    if (G.Phase == FSnakeMatch::EPhase::Moving || G.Phase == FSnakeMatch::EPhase::Pause)
-    {
-        for (int I = 1; I <= 3; I++)
-            if (G.Cells[0] + G.Direction * I == G.Food)
-            {
-                Approach = 3 - I + G.Fraction;
-                break;
-            }
-    }
+    const double Approach = G.Approach();
     // Плод остаётся на клетке до контакта. В конце броска он уже внутри пасти.
     const double Intake = FMath::SmoothStep(2.63, 3., Approach);
     const double Lift =

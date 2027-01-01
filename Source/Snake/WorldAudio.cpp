@@ -21,6 +21,14 @@ USoundWave *WorldClip(int World, const FString &Suffix)
     return Clip;
 }
 } // namespace
+void ASnakeHUD::PickupSound(const TCHAR *Suffix, bool Blast)
+{
+    const int Gain = Profile.Effect(Blast ? FSnakeProfile::DefeatFX : FSnakeProfile::FruitFX);
+    if (Gain > 0)
+        if (auto *Clip = WorldClip(Scene.Biome, Suffix))
+            UGameplayStatics::PlaySound2D(this, Clip, Gain * .085f);
+}
+
 void ASnakeHUD::WallSound(bool Rising)
 {
     const float Gain = Profile.Effect(FSnakeProfile::WallFX) * .085f;
@@ -63,9 +71,10 @@ void ASnakeHUD::SongFinished(UAudioComponent *Finished)
     Track = nullptr;
     SyncWorldAudio();
 }
-void ASnakeHUD::SyncClimateAudio()
+void ASnakeHUD::SyncClimateAudio(bool NewRound)
 {
-    const float Fade = Profile.Values[FSnakeProfile::Weather] == FSnakeWeather::Automatic ? 4.f : .65f;
+    const float Fade =
+        !NewRound && Profile.Values[FSnakeProfile::Weather] == FSnakeWeather::Automatic ? 4.f : .65f;
     if (RainLoop)
     {
         float Volume = Profile.Level(FSnakeProfile::Ambience) * .058f;
@@ -74,7 +83,8 @@ void ASnakeHUD::SyncClimateAudio()
             if (RainLoop->IsPlaying())
                 RainLoop->FadeOut(Fade, 0);
         }
-        else if (!RainLoop->IsPlaying())
+        else if (!RainLoop->IsPlaying() ||
+                 (NewRound && RainLoop->GetPlayState() == EAudioComponentPlayState::FadingOut))
             RainLoop->FadeIn(Fade, Volume);
         else
             RainLoop->AdjustVolume(.15f, Volume);
@@ -158,6 +168,16 @@ void VerifySoundBanks()
         }
     }
     check(Unique.Num() == Biomes::Count * 7 + Biomes::Count - 1);
+    TSet<USoundWave *> Pickups;
+    for (int World = 0; World < Biomes::Count; ++World)
+        for (const TCHAR *Name : {TEXT("Pulse"), TEXT("Heart"), TEXT("Fuse"), TEXT("Paper")})
+        {
+            auto *Clip = WorldClip(World, Name);
+            check(Clip && !Clip->bLooping && Clip->Duration > .5f && Clip->NumChannels == 2);
+            Pickups.Add(Clip);
+        }
+    check(Pickups.Num() == Biomes::Count * 4);
+    UE_LOG(LogTemp, Display, TEXT("Pickup audio passed"));
 }
 #endif
 
@@ -180,6 +200,30 @@ void ASnakeHUD::VerifyPlayback()
             return;
         }
         Profile.Values[FSnakeProfile::Effects] = 5;
+        if (World == 0)
+        {
+            check(SalvoClips.Num() == 4);
+            for (const auto &Clip : SalvoClips)
+                check(Clip && Clip->Duration > .5f);
+            Profile.Values[FSnakeProfile::RecordFX] = 0;
+            UpdateSalvoAudio(.17);
+            check(SalvoChannels.IsEmpty());
+            Profile.Values[FSnakeProfile::RecordFX] = 1;
+            PreviousSalvoTime = -1;
+            UpdateSalvoAudio(0);
+            check(SalvoChannels.Num() == 1 && SalvoChannels[0]->IsPlaying());
+            UpdateSalvoAudio(.17);
+            UpdateSalvoAudio(.17);
+            check(SalvoChannels.Num() == 3 && SalvoChannels.Last()->IsPlaying());
+            for (int I = 2; I <= 23; ++I)
+                UpdateSalvoAudio(I * .1);
+            check(SalvoChannels.Num() == 10);
+            for (auto &Voice : SalvoChannels)
+                Voice->Stop();
+            SalvoChannels.Reset();
+            PreviousSalvoTime = -1;
+            UE_LOG(LogTemp, Display, TEXT("Firework audio passed"));
+        }
         Scene.FruitKind = World % Fruits::Count;
         BiteSound();
         check(!BiteChannels.IsEmpty() && BiteChannels.Last()->IsPlaying());

@@ -15,8 +15,8 @@ void ASnakeHUD::Layout(float &X, float &Y, float &W, float &H, float &S) const
     }
     X = FMath::Min(Canvas->SizeX * .072f, 138 * S);
     W = 478 * S;
-    H = (Rows.Num() > 8 ? 56 : Screen == Page::Home ? 57 : 68) * S;
-    Y = Canvas->SizeY * .5f + (Screen == Page::Home     ? -108
+    H = (Rows.Num() > 8 ? 56 : 68) * S;
+    Y = Canvas->SizeY * .5f + (Screen == Page::Home     ? -18
                                : Screen == Page::Result ? 30
                                                         : 72 - H / S * Rows.Num() * .5f) *
                                   S;
@@ -102,10 +102,11 @@ void ASnakeHUD::Overlay()
     if (Screen == Page::Graphics)
         Text(TEXT("Трассировка лучей доступна с высокого качества"), X, Y + H * Rows.Num() + 21 * S, 16 * S, Muted,
              false, false, W);
-    if (Screen == Page::Home)
-    {
+    if (Screen == Page::NewGame)
         Text(TEXT("Enter   Выбрать       /       Влево и вправо   Изменить"), X, Height - 56 * S, 16 * S, Muted,
              false, false, W);
+    if (Screen == Page::Home)
+    {
         const float Right = Width - 24 * S;
         Text(Languages.Translate(TEXT("Версия")) + TEXT(" ") + ProjectVersion, Right, Height - 41 * S, 15 * S,
              Gold, false, false, 410 * S, true);

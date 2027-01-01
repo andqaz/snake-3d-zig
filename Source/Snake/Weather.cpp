@@ -74,7 +74,9 @@ void Shower(FSurface &Out, double Time, float Strength, const FSnakeMatch &Match
             FVector P = Center(Tick);
             if (FMath::Max(abs(P.X), abs(P.Y)) > 373)
                 continue;
-            if (FVector::DistSquared2D(P, FSnakeMatch::Point(Match.Food)) < 420 && !Offset.SizeSquared())
+            if (!Offset.SizeSquared() &&
+                (FVector::DistSquared2D(P, FSnakeMatch::Point(Match.Food)) < 420 ||
+                 (Match.Extra.Left > 0 && FVector::DistSquared2D(P, FSnakeMatch::Point(Match.Extra.Cell)) < 420)))
                 continue;
             bool Body = false;
             for (int I = 0; I < Match.Cells.Num(); I++)
@@ -107,9 +109,11 @@ void FSnakeWeather::Ground(UProceduralMeshComponent *Stone, bool Sandy)
                                                                     : TEXT("/Game/M_Rainstone.M_Rainstone"));
     Wet = Stone->CreateDynamicMaterialInstance(0, Rainstone);
 }
-void FSnakeWeather::FruitContact(FVector Base, double Radius, FVector SunDirection)
+void FSnakeWeather::FruitContact(FVector Base, double Radius, FVector SunDirection, bool Secondary)
 {
-    static const FName Contact(TEXT("FruitContact")), Projection(TEXT("FruitProjection"));
+    static const FName Contacts[] = {TEXT("FruitContact"), TEXT("ExtraFruitContact")};
+    static const FName Projections[] = {TEXT("FruitProjection"), TEXT("ExtraFruitProjection")};
+    const FName Contact = Contacts[Secondary], Projection = Projections[Secondary];
     if (Radius < .1)
     {
         Wet->SetVectorParameterValue(Contact, FLinearColor::Transparent);
@@ -167,10 +171,22 @@ void FSnakeWeather::Select(int Choice)
 {
     const bool Auto = Choice == Automatic;
     if (!Auto || !Cycling)
-        CycleSeconds = 0;
+        CycleSeconds = RoundBlend = 0;
     Cycling = Auto;
     if (!Auto)
         Setting = static_cast<Mode>(FMath::Clamp(Choice, int(Dry), int(Showers)));
+}
+
+bool FSnakeWeather::BeginRound()
+{
+    if (!Cycling)
+        return false;
+
+    // Ненулевой сдвиг исключает повтор даже при нескольких быстрых перезапусках.
+    Setting = static_cast<Mode>((int(Setting) + FMath::RandRange(1, int(Automatic) - 1)) % int(Automatic));
+    CycleSeconds = 0;
+    RoundBlend = 1.25;
+    return true;
 }
 
 bool FSnakeWeather::Advance(double Seconds)
@@ -194,9 +210,12 @@ bool FSnakeWeather::Advance(double Seconds)
 void FSnakeWeather::Frame(double Dt, double Time, const FSnakeMatch &Match, FVector Offset)
 {
     auto Move = [&](float A, float B, float Rate) { return FMath::FInterpConstantTo(A, B, float(Dt), Rate); };
-    RainAmount = Move(RainAmount, Raining() ? 1 : 0, Cycling ? .23f : 1.55f);
+    // В начале короткой партии смена видна сразу. Лужи по-прежнему высыхают постепенно.
+    const bool Slow = Cycling && RoundBlend <= 0;
+    RoundBlend = FMath::Max(0., RoundBlend - Dt);
+    RainAmount = Move(RainAmount, Raining() ? 1 : 0, Slow ? .23f : 1.55f);
     Wetness = Move(Wetness, Raining() ? 1 : 0, Raining() ? .28f : .105f);
-    Haze = Move(Haze, Setting == Mist || Setting == Showers ? 1 : 0, Cycling ? .16f : .92f);
+    Haze = Move(Haze, Setting == Mist || Setting == Showers ? 1 : 0, Slow ? .16f : .92f);
     Fog->SetFogDensity(Haze * .119f + RainAmount * .018f);
     Wet->SetScalarParameterValue(TEXT("Wetness"), Wetness);
     Wet->SetScalarParameterValue(TEXT("Rain"), RainAmount);

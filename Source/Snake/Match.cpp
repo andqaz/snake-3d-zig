@@ -111,11 +111,13 @@ bool FSnakeMatch::Advance(double Delta)
         return false;
     Elapsed += Delta;
     Wall.Advance(*this, Delta);
+    UpdatePickups(Delta);
+    UpdateFruit(Delta);
     const double Step = StepFraction(Delta);
     Fraction += Step;
     DistanceTravelled += Step;
     auto Next = Cells[0] + Direction;
-    const bool Eat = Next == Food;
+    const bool Eat = HasFruit(Next);
     if (StopAtContact())
         return false;
     if (Fraction < 1)
@@ -124,6 +126,20 @@ bool FSnakeMatch::Advance(double Delta)
     if (!Eat)
         Cells.Pop();
     Cells.Insert(Next, 0);
+    if (Bomb.At(Next))
+    {
+        Bomb.Left = Heart.Left = 0;
+        Exploded = true;
+        Phase = EPhase::Dead;
+        DistanceTravelled -= Fraction;
+        Fraction = 0;
+        return false;
+    }
+    if (Heart.At(Next))
+    {
+        Heart.Left = HeartAge = 0;
+        Cells.SetNum(FMath::Max(StartLength, Cells.Num() - Shrink), EAllowShrinking::No);
+    }
     if (Buffer.Num())
     {
         Direction = Buffer[0];
@@ -156,7 +172,39 @@ bool FSnakeMatch::Advance(double Delta)
         Fraction = 0;
     }
     else
-        Food = Empty[FMath::RandHelper(Empty.Num())];
+    {
+        // На почти заполненном поле последний свободный квадрат нужен плоду.
+        auto Available = Empty.FilterByPredicate([&](FIntPoint P) { return !HasPickup(P); });
+        if (Available.IsEmpty())
+        {
+            Heart.Left = Bomb.Left = 0;
+            Available = MoveTemp(Empty);
+        }
+        if (Extra.At(Next))
+            ResetExtra();
+        else
+        {
+            if (Extra.Left > 0)
+            {
+                if (Available.Num() == 1)
+                    ResetExtra();
+                else
+                    Available.RemoveSingleSwap(Extra.Cell);
+            }
+            // На тесном поле допускаем близкий плод вместо остановки партии.
+            if (!PlaceTimedFruit(false))
+            {
+                Food = Available[FMath::RandHelper(Available.Num())];
+                FoodAge = 0;
+                FoodLeft = FMath::FRandRange(26., 32.);
+            }
+        }
+        if (Score % HeartInterval == 0)
+        {
+            Heart.Left = 0;
+            PlacePickup(Heart, false);
+        }
+    }
     return true;
 }
 

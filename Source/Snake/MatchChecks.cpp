@@ -3,6 +3,80 @@
 #if !UE_BUILD_SHIPPING
 namespace
 {
+void CheckFruitTiming()
+{
+    using Phase = FSnakeMatch::EPhase;
+    FSnakeMatch G;
+    G.Food = {-7, -7};
+    const auto First = G.Food;
+    G.Advance(25);
+    check(G.FoodLeft == 29 && !G.Extra.Left);
+    G.Turn({1, 0});
+    G.Advance(11);
+    check(!G.Extra.Left);
+    G.Advance(6);
+    check(G.Extra.Left >= 18 && G.Extra.Left <= 22 && G.Extra.Cell != First && !G.Cells.Contains(G.Extra.Cell));
+    const auto Active = G.Extra;
+    G.Phase = Phase::Pause;
+    G.Advance(80);
+    check(G.Extra.Left == Active.Left && G.FoodLeft == 12);
+    G.Phase = Phase::Moving;
+    G.FoodLeft = .01;
+    G.Advance(.02);
+    check(G.Food != First && G.Food != Active.Cell && G.Score == 0 && G.Extra.Cell == Active.Cell);
+    G.Extra.Cell = {-6, 6};
+    G.Extra.Left = .01;
+    G.Advance(.02);
+    check(!G.Extra.Left);
+    FSnakeMatch Bite;
+    Bite.Turn({1, 0});
+    Bite.Extra = {{2, 0}, .01};
+    Bite.FoodLeft = .01;
+    const auto Main = Bite.Food;
+    for (int I = 0; I < 11; ++I)
+        Bite.Advance(.025);
+    check(Bite.Score == 1 && !Bite.Extra.Left && Bite.Food == Main && Bite.FoodLeft > 2 && Bite.Cells.Num() == 5);
+    UE_LOG(LogTemp, Display, TEXT("Fruit timing passed"));
+}
+
+void CheckPickups()
+{
+    using EPhase = FSnakeMatch::EPhase;
+    FSnakeMatch G;
+    G.Score = 9;
+    G.Food = {2, 0};
+    G.Turn({1, 0});
+    for (int I = 0; I < 10; ++I)
+        G.Advance(.025);
+    check(G.Score == 10 && G.Heart.Left > 9 && G.Heart.Cell != G.Food && !G.Cells.Contains(G.Heart.Cell));
+    G.Phase = EPhase::Pause;
+    const double Left = G.Heart.Left;
+    G.Advance(50);
+    check(G.Heart.Left == Left);
+    G.Phase = EPhase::Moving;
+    G.Cells.Append({{-3, 0}, {-4, 0}, {-5, 0}});
+    const int Size = G.Cells.Num();
+    G.Food = {6, 6};
+    G.Heart.Cell = {3, 0};
+    for (int I = 0; I < 10; ++I)
+        G.Advance(.025);
+    check(G.Score == 10 && G.Cells.Num() == Size - 2 && !G.Heart.Left && G.Phase == EPhase::Moving);
+    G.EnableBombs(true);
+    G.Advance(39);
+    check(G.Bomb.Left == 8 && G.Bomb.Cell != G.Food && !G.Cells.Contains(G.Bomb.Cell));
+    FSnakeMatch Expire = G;
+    Expire.Advance(9);
+    check(!Expire.Bomb.Left);
+    Expire.EnableBombs(false);
+    Expire.Advance(50);
+    check(!Expire.Bomb.Left);
+    G.Bomb.Cell = G.Cells[0] + G.Direction;
+    for (int I = 0; I < 10; ++I)
+        G.Advance(.025);
+    check(G.Phase == EPhase::Dead && G.Exploded && G.Score == 10);
+    UE_LOG(LogTemp, Display, TEXT("Pickup rules passed"));
+}
+
 void CheckWalls()
 {
     FSnakeMatch G;
@@ -79,10 +153,12 @@ void PrepareSelfContact(FSnakeMatch &Match)
 void VerifySnakeRules()
 {
     CheckWalls();
+    CheckFruitTiming();
+    CheckPickups();
     using EPhase = FSnakeMatch::EPhase;
     FSnakeMatch Match;
     check(Match.Cells.Num() == FSnakeMatch::StartLength && Match.StepSeconds() == .255);
-    check(FSnakeMatch::MaxScore == 221);
+    check(FSnakeMatch::GrowthCapacity == 221 && FSnakeMatch::MaxScore == 275);
     Match.Score = 25;
     check(FMath::IsNearlyEqual(Match.StepSeconds(), .205));
     Match.Score = FSnakeMatch::MaxScore;

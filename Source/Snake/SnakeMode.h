@@ -38,6 +38,7 @@ private:
     enum class Page
     {
         Home,
+        NewGame,
         Play,
         Pause,
         Options,
@@ -52,6 +53,7 @@ private:
     enum Action
     {
         Start = 100,
+        ConfigureRound,
         Resume,
         Board,
         Settings,
@@ -77,6 +79,8 @@ private:
     bool FirstLanguage = false;
     void LanguagePanel();
     void SelectLanguage();
+    /** Воспроизводит звук предмета текущего мира через переключатели эффектов и поражения. */
+    void PickupSound(const TCHAR *Suffix, bool Blast = false);
     void WallSound(bool Rising);
     UPROPERTY()
     TObjectPtr<class UAudioComponent> WallChannel;
@@ -114,7 +118,8 @@ private:
     void BiteSound();
     void SyncWorldAudio();
     /// Согласует громкость дождя и звуков локации с текущей погодой.
-    void SyncClimateAudio();
+    /// Согласует фон с осадками. При перезапуске используется короткий переход.
+    void SyncClimateAudio(bool NewRound = false);
     void SongFinished(UAudioComponent *Finished);
     int NextSong(int World);
     void Cue(const TCHAR *Name, FSnakeProfile::Option Category = FSnakeProfile::MenuFX);
@@ -159,6 +164,15 @@ private:
     void ResultFX(float Scale);
     UPROPERTY()
     TObjectPtr<class UTexture2D> SparkTexture;
+    UPROPERTY()
+    TArray<TObjectPtr<USoundWave>> SalvoClips;
+    UPROPERTY()
+    TArray<TObjectPtr<UAudioComponent>> SalvoChannels;
+    double PreviousSalvoTime = -1;
+    /** Загружает свист и три типа залпов до первой партии. */
+    void LoadSalvoAudio();
+    /** Запускает пересечённые за кадр звуковые события однократно. */
+    void UpdateSalvoAudio(double Age);
     /** Проверяет причину завершения раунда и длительность салюта. */
     bool Celebrating() const;
     /** Рисует залпы справа от границы панели в экранных координатах. */

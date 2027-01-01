@@ -20,11 +20,12 @@ static_assert(UE_ARRAY_COUNT(JuiceColors) == int(Fruits::Kind::Nedzvetsky) + 1);
 void FJuice::Splash(const FSnakeMatch &Match, int Biome, int FruitKind)
 {
     const auto Kind = Fruits::Catalog[Biome][FruitKind];
-    const FVector P = FSnakeMatch::Point(Match.Food);
+    const auto Target = Match.Cells[0] + Match.Direction;
+    const FVector P = FSnakeMatch::Point(Target);
     const FVector Forward = FSnakeMatch::Point(Match.Direction).GetSafeNormal();
     const FVector Side(-Forward.Y, Forward.X, 0);
     const bool Sand = Biome == Biomes::Dunes;
-    FRandomStream Rand(313 * int(Kind) + Match.Score * 37 + Match.Food.X + Match.Food.Y * 17);
+    FRandomStream Rand(313 * int(Kind) + Match.Score * 37 + Target.X + Target.Y * 17);
     for (int I = 0; I < 46; ++I)
     {
         const bool Jet = I < 10;

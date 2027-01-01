@@ -84,24 +84,26 @@ for surface, texture in (("M_Rainstone", "Slate"), ("M_Dune", "Dune")):
     )
     custom.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT4)
     slots = []
-    contact = node("VectorParameter", -1150, 530)
-    contact.set_editor_property("parameter_name", "FruitContact")
-    contact.set_editor_property("default_value", u.LinearColor(0, 0, 0, 0))
-    projection = node("VectorParameter", -1150, 760)
-    projection.set_editor_property("parameter_name", "FruitProjection")
-    projection.set_editor_property("default_value", u.LinearColor(0, 0, 0, 0))
-    inputs = {
-        "CastShape": (projection, ""),
-        "CastOpacity": (projection, "A"),
-        "FruitFootprint": (contact, ""),
-        "FruitOpacity": (contact, "A"),
+    inputs = {}
+    for prefix, y in (("", 530), ("Extra", 1020)):
+        contact = node("VectorParameter", -1150, y)
+        contact.set_editor_property("parameter_name", prefix + "FruitContact")
+        contact.set_editor_property("default_value", u.LinearColor(0, 0, 0, 0))
+        projection = node("VectorParameter", -1150, y + 230)
+        projection.set_editor_property("parameter_name", prefix + "FruitProjection")
+        projection.set_editor_property("default_value", u.LinearColor(0, 0, 0, 0))
+        inputs[prefix + "CastShape"] = (projection, "")
+        inputs[prefix + "CastOpacity"] = (projection, "A")
+        inputs[prefix + "FruitFootprint"] = (contact, "")
+        inputs[prefix + "FruitOpacity"] = (contact, "A")
+    inputs.update({
         "PositionWS": (pos, ""),
         "StoneN": (normal, "RGB"),
         "Basin": (basin, "R"),
         "Wetness": (scalar("Wetness", -95), ""),
         "RainTime": (scalar("RainTime", 105), ""),
         "Rain": (scalar("Rain", 310), ""),
-    }
+    })
     for name in inputs:
         item = u.CustomInput()
         item.set_editor_property("input_name", name)

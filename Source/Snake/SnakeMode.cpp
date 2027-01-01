@@ -13,6 +13,7 @@
 /// Читает только код языка и номер мира из ссылки сайта в главном потоке браузера.
 static void ApplyWebSelection(FSnakeProfile &Profile)
 {
+    // clang-format off
     const int World = MAIN_THREAD_EM_ASM_INT({
         const value = new URL(location.href).searchParams.get("world");
         return value && /^[0-9]$/.test(value) ? Number(value) : -1;
@@ -23,6 +24,7 @@ static void ApplyWebSelection(FSnakeProfile &Profile)
         const language = new URL(location.href).searchParams.get("lang");
         return language && /^[a-z]{2}$/.test(language) ? language.charCodeAt(0) * 256 + language.charCodeAt(1) : 0;
     });
+    // clang-format on
     if (Code)
         Profile.Language = FString::Printf(TEXT("%c%c"), Code >> 8, Code & 255);
 }
@@ -48,6 +50,7 @@ void ASnakeHUD::BeginPlay()
     FirstLanguage = !Languages.Load(Profile.Language);
     if (Profile.DetectGraphics())
         Profile.Save();
+    LoadSalvoAudio();
     VoiceRandom.GenerateNewSeed();
     Scene.Setup(PlayerOwner);
     PlayerOwner->SetInputMode(
@@ -84,6 +87,7 @@ void ASnakeHUD::Apply()
     for (auto &Voice : BiteChannels)
         if (IsValid(Voice.Get()))
             Voice->SetVolumeMultiplier(Profile.Effect(Opt::FruitFX) * .085f);
+    Match.EnableBombs(V[Opt::Bombs] != 0);
     Scene.Climate.Select(V[Opt::Weather]);
     Scene.Lighting.Configure(V[Opt::TimeOfDay], V[Opt::DayCycle] != 0, V[Opt::CycleLength]);
     if (Scene.Biome != V[Opt::World])
@@ -103,10 +107,13 @@ void ASnakeHUD::StartRound()
     Paused = false;
     NewRecord = false;
     RecordTime = -10;
+    if (Scene.Climate.BeginRound())
+        SyncClimateAudio(true);
     HissDelay = VoiceRandom.FRandRange(16, 30);
     Scene.Juice.Reset();
     RoundBest = Profile.Record();
     Match = FSnakeMatch();
+    Match.EnableBombs(Profile.Values[Opt::Bombs] != 0);
     if (Profile.Values[Opt::Obstacles])
         Match.Wall.Enable();
     Match.QueueDepth = Profile.Values[Opt::Buffer] + 1;
@@ -123,16 +130,34 @@ void ASnakeHUD::Simulate(double Dt)
     const double Before = Match.Elapsed;
     // Челюсти сжимаются до смены плода. Порог нельзя пропустить даже на длинном кадре.
     constexpr double Crush = .48;
-    if (Match.Phase == Phase::Moving && Match.Cells[0] + Match.Direction == Match.Food)
+    const auto Target = Match.Cells[0] + Match.Direction;
+    if (Match.Phase == Phase::Moving && Match.HasFruit(Target))
     {
         const double Next = Match.Fraction + Match.StepFraction(Dt);
         if (Match.Fraction < Crush && Next >= Crush)
         {
-            Scene.Juice.Splash(Match, Scene.Biome, Scene.FruitKind);
+            Scene.Juice.Splash(Match, Scene.Biome, Match.Extra.At(Target) ? Scene.ExtraKind : Scene.FruitKind);
             BiteSound();
         }
     }
+    const double HeartLeft = Match.Heart.Left, BombLeft = Match.Bomb.Left;
+    const auto PreviousFood = Match.Food;
+    const bool HadExtra = Match.Extra.Left > 0;
     const bool Ate = Match.Advance(Dt);
+    if (Match.Food != PreviousFood)
+    {
+        Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
+        if (Match.Extra.Left > 0 && Scene.FruitKind == Scene.ExtraKind)
+            Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
+    }
+    if (!HadExtra && Match.Extra.Left > 0)
+        Scene.ExtraKind = (Scene.FruitKind + FMath::RandRange(1, Fruits::Count - 1)) % Fruits::Count;
+    if (Match.Heart.Left > HeartLeft)
+        PickupSound(TEXT("Pulse"));
+    if (Match.Bomb.Left > BombLeft)
+        PickupSound(TEXT("Fuse"));
+    if (HeartLeft > 0 && Match.HeartAge == 0)
+        PickupSound(TEXT("Heart"));
     const bool Checkpoint = Profile.TrackRound(Scene.Biome, Match.Score, Before, Match.Elapsed);
     if (Absent && !Match.Wall.Cells.IsEmpty())
         WallSound(true);
@@ -141,7 +166,6 @@ void ASnakeHUD::Simulate(double Dt)
     UpdateHiss(Dt);
     if (Ate)
     {
-        Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
         Profile.Fruits++;
         if (Match.Score > RoundBest && !NewRecord)
         {
@@ -154,10 +178,12 @@ void ASnakeHUD::Simulate(double Dt)
         Profile.Save();
     if (Match.Phase == Phase::Dead || Match.Phase == Phase::Won)
     {
-        if (Match.DefeatAge == 0)
+        if (Match.DefeatAge == 0 && Match.Exploded)
+            PickupSound(TEXT("Paper"), true);
+        else if (Match.DefeatAge == 0)
             Cue(Match.Phase == Phase::Won ? TEXT("Record") : TEXT("Fall"),
                 Match.Phase == Phase::Won ? Opt::RecordFX : Opt::DefeatFX);
-        if (Match.DefeatAge > .98)
+        if (Match.DefeatAge > (Match.Exploded ? 2.4 : .98))
         {
             Profile.Games++;
             Profile.Save();

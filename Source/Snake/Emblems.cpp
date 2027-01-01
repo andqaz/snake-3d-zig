@@ -2,6 +2,7 @@
 // Разметка текстур описана в Tools/hud_icons.py и Tools/title_snake.py.
 #include "SnakeMode.h"
 #include "Engine/Texture2D.h"
+#include "Engine/Canvas.h"
 
 void ASnakeHUD::LoadEmblems()
 {
@@ -46,6 +47,7 @@ void ASnakeHUD::Icon(int Id, float X, float Y, float S)
     int Index = 0;
     switch (Id)
     {
+    case ConfigureRound:
     case Start:
     case Resume:
         break;
@@ -57,6 +59,9 @@ void ASnakeHUD::Icon(int Id, float X, float Y, float S)
         break;
     case FSnakeProfile::Speed:
         Index = 9;
+        break;
+    case FSnakeProfile::Bombs:
+        Index = 26;
         break;
     case FSnakeProfile::WallFX:
     case FSnakeProfile::Obstacles:

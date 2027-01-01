@@ -58,7 +58,7 @@ FVector FHabitat::FrameView(const FSnakeMatch &Match, double Aspect)
         const double Desired = FMath::Max(497., Aspect * (463 + 19 * Lift)) * (1.025 - .025 * Bite);
         Span = FMath::Max(Desired, BoardSpan(Aim, Focus, Distance, Aspect));
     }
-    if (!Showcase && Match.Phase == FSnakeMatch::EPhase::Dead)
+    if (!Showcase && !Match.Exploded && Match.Phase == FSnakeMatch::EPhase::Dead)
     {
         const double T = FMath::SmoothStep(0., .96, Match.DefeatAge);
         Span = FMath::Lerp(Span, FMath::Max(128., 112 * Aspect), T);

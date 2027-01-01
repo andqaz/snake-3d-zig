@@ -19,11 +19,7 @@ double Slither(const FSnakeMatch &G, int Biome, double S)
 } // namespace
 FFeedPose Feeding(int Biome, const FSnakeMatch &G, double Time)
 {
-    double Approach = 0;
-    if (G.Phase == FSnakeMatch::EPhase::Moving || G.Phase == FSnakeMatch::EPhase::Pause)
-        for (int I = 1; I <= 3; ++I)
-            if (G.Cells[0] + G.Direction * I == G.Food)
-                Approach = 3 - I + G.Fraction;
+    const double Approach = G.Approach();
     const double Fall = G.Phase == FSnakeMatch::EPhase::Dead ? FMath::SmoothStep(0., .62, G.DefeatAge) : 0;
     const double Jolt = Fall > 0 ? sin(G.DefeatAge * 24) * exp(-G.DefeatAge * 4) : 0;
     const bool Viper = Biome == Biomes::Canyon || Biome == Biomes::Steppe;
@@ -31,7 +27,7 @@ FFeedPose Feeding(int Biome, const FSnakeMatch &G, double Time)
     const double Windup = FMath::SmoothStep(.36, 1.68, Approach);
     const double Strike = FMath::SmoothStep(Viper ? 1.78 : 1.57, 2.26, Approach);
     const double Relax = 1 - FMath::SmoothStep(2.36, 3., Approach);
-    const double Intake = G.Catch();
+    const double Intake = FMath::SmoothStep(2.18, 3., Approach);
     const double Jaw =
         FMath::SmoothStep(Viper ? 1.45 : 1.22, 2.04, Approach) * (1 - FMath::SmoothStep(2.46, 3., Approach));
     // Пик растяжения проходит через щёки в момент перехода на новую клетку.

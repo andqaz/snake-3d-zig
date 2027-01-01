@@ -19,8 +19,8 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
 {
     const auto &Theme = FSceneTheme::For(Scene.Biome);
     const FColor Ink = Theme.Ink, Paper = Theme.Paper, Light = Theme.Muted, Accent = Theme.Accent;
-    const bool Icons = Screen == Page::Home || Screen == Page::Options || Screen == Page::Pause ||
-                       Screen == Page::Result || Screen == Page::Audio;
+    const bool Icons = Screen == Page::Home || Screen == Page::NewGame || Screen == Page::Options ||
+                       Screen == Page::Pause || Screen == Page::Result || Screen == Page::Audio;
     Focus.SetNumZeroed(Rows.Num());
     for (int I = 0; I < Rows.Num(); I++)
     {
@@ -61,15 +61,15 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
         }
         if (!R.Value.IsEmpty())
         {
-            const bool HomePage = Screen == Page::Home;
+            const bool RoundPage = Screen == Page::NewGame;
             Text(R.Value,
-                 L + W * (Mixer      ? .856f
-                          : HomePage ? .694f
-                                     : .707f),
-                 Cy, (HomePage ? 17 : 18) * S, F > .28f ? Ink : Light, true, true,
-                 (Mixer      ? 75
-                  : HomePage ? 194
-                             : 182) *
+                 L + W * (Mixer       ? .856f
+                          : RoundPage ? .694f
+                                      : .707f),
+                 Cy, (RoundPage ? 17 : 18) * S, F > .28f ? Ink : Light, true, true,
+                 (Mixer       ? 75
+                  : RoundPage ? 194
+                              : 182) *
                      S);
             if (Mixer)
             {
@@ -83,7 +83,7 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
             }
         }
         const bool Adjust = R.Id < FSnakeProfile::Count;
-        if (!Adjust && !R.Value.IsEmpty())
+        if (!Adjust && !R.Value.IsEmpty() && R.Id != DaySettings)
             continue;
         for (int D : {-1, 1})
         {

@@ -12,6 +12,8 @@ root=$work/deb
 name=snake-3d-zig
 mkdir -p "$root"/{opt,DEBIAN,usr/bin,usr/share/applications,usr/share/icons/hicolor/256x256/apps}
 tar -xzf "$archive" -C "$root/opt"
+# При выпуске включаем локализованные заметки из распакованного архива Notes.
+if [[ -d notes ]]; then cp -r notes "$root/opt/ZIG/ReleaseNotes"; fi
 arch=amd64
 platform=Linux
 machine=x86-64

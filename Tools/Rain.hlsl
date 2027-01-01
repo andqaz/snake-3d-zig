@@ -24,15 +24,26 @@ float rough=lerp(.52,lerp(.23,.037,pool),Wetness);
 float glint=wave*Rain*(.22+1.4*pool)*(1.-smoothstep(.35,1.,abs(PositionWS.z)));
 // Контакт остаётся под плодом, даже когда прямой свет исчезает в сумерках.
 // Единица расстояния — радиус плода с поправкой на высоту над поверхностью.
-float2 offset=(p-FruitFootprint.xy)*FruitFootprint.z;
-float contact=FruitOpacity*(1.-smoothstep(.32,1.89,length(offset)));
-// Мягкая проекция вытягивается вдоль падающих лучей. При свете в зените она круглая.
-float2 axis=CastShape.xy*rsqrt(max(dot(CastShape.xy,CastShape.xy),.0001));
-float2 projected=offset-CastShape.xy;
-projected-=axis*dot(axis,projected)*CastShape.z;
-float castShade=CastOpacity*(1.-smoothstep(.48,1.42,length(projected)));
+struct FruitShadow
+{
+    float sampleShade(float2 p, float3 FruitFootprint, float FruitOpacity, float3 CastShape, float CastOpacity)
+    {
+        float2 offset=(p-FruitFootprint.xy)*FruitFootprint.z;
+        float contact=FruitOpacity*(1.-smoothstep(.32,1.89,length(offset)));
+        // Мягкая проекция вытягивается вдоль падающих лучей. При свете в зените она круглая.
+        float2 axis=CastShape.xy*rsqrt(max(dot(CastShape.xy,CastShape.xy),.0001));
+        float2 projected=offset-CastShape.xy;
+        projected-=axis*dot(axis,projected)*CastShape.z;
+        float castShade=CastOpacity*(1.-smoothstep(.48,1.42,length(projected)));
+        return contact+castShade*(1.-contact);
+    }
+};
+FruitShadow fruitShadow;
+float fruitShade=fruitShadow.sampleShade(p,FruitFootprint,FruitOpacity,CastShape,CastOpacity);
+if (ExtraFruitOpacity>0.)
+    fruitShade=max(fruitShade,fruitShadow.sampleShade(p,ExtraFruitFootprint,ExtraFruitOpacity,ExtraCastShape,ExtraCastOpacity));
 // Впадины и швы принимают тень. Верхушки препятствий остаются освещёнными.
 float ground=1.-smoothstep(1.5,6.,PositionWS.z);
-float shade=(contact+castShade*(1.-contact))*ground;
+float shade=fruitShade*ground;
 rough=lerp(rough,max(rough,.38),pool*shade);
 return float4(slope,rough,max(.08,1.-Wetness*(.24+.38*pool)+glint)*(1.-shade));

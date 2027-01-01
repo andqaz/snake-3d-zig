@@ -28,8 +28,8 @@ void ASnakeHUD::VerifyLighting(int Tick)
         V[Opt::AntiAlias] = 3;
         V[Opt::Camera] = 1;
         Apply();
-        Open(Page::Options);
-        Selection = 4;
+        Open(Page::NewGame);
+        Selection = 5;
         Choose(1);
         check(Screen == Page::Lighting);
         Choose(1);
@@ -121,6 +121,9 @@ void ASnakeHUD::VerifyLighting(int Tick)
             }
             StartRound();
             Scene.FruitKind = Fruit;
+            Scene.ExtraKind = (Fruit + 1) % Fruits::Count;
+            Match.Extra = {{-3, -3}, 20};
+            Match.ExtraAge = 1;
             Match.Turn({1, 0});
         }
         else
@@ -130,6 +133,10 @@ void ASnakeHUD::VerifyLighting(int Tick)
             const FLinearColor Base = Ground->K2_GetVectorParameterValue(TEXT("FruitContact"));
             const FLinearColor Projected = Ground->K2_GetVectorParameterValue(TEXT("FruitProjection"));
             check(Base.A > .45f && Base.B > 0 && Projected.A > .04f);
+            const auto Extra = Ground->K2_GetVectorParameterValue(TEXT("ExtraFruitContact"));
+            check(Scene.ExtraProduce->IsVisible() && Scene.ExtraProduce->CastShadow && Extra.A > .45f);
+            const FVector Other = Scene.ExtraProduce->GetComponentLocation();
+            check(FVector2D(Other.X - Extra.R, Other.Y - Extra.G).Size() < 12.);
             const FVector P = Scene.Produce->GetComponentLocation();
             check(FVector2D(P.X - Base.R, P.Y - Base.G).Size() < 12.);
             if (Frame == FramesPerFruit - 1)

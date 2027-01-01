@@ -65,8 +65,12 @@ void FHabitat::Setup(APlayerController *Player)
     Floor->SetCollisionProfileName(TEXT("BlockAll"));
     Floor->RegisterComponent();
     Produce = Create(TEXT("/Game/M_Fruit.M_Fruit"));
-    Produce->SetCastShadow(true);
-    Produce->SetVisibleInRayTracing(true);
+    ExtraProduce = Create(TEXT("/Game/M_Fruit.M_Fruit"));
+    for (auto *Part : {Produce, ExtraProduce})
+    {
+        Part->SetCastShadow(true);
+        Part->SetVisibleInRayTracing(true);
+    }
     Barrier = Create(TEXT("/Game/M_Slate.M_Slate"));
     Wake = Create(TEXT("/Game/M_Dune.M_Dune"));
     Dust = Create(TEXT("/Game/M_Drizzle.M_Drizzle"));
@@ -80,7 +84,7 @@ void FHabitat::Change(int Index)
     Biome = Index;
     FSurface Ground;
     FSurface Leaves;
-    LoadedFruit = INDEX_NONE;
+    LoadedFruit = LoadedExtra = INDEX_NONE;
     MenuWake = false;
     bool Sandy = Index == Biomes::Dunes;
     Climate.Ground(Stone, Sandy);
@@ -155,7 +159,13 @@ void FHabitat::Frame(const FSnakeMatch &Match, double Delta, double Aspect)
 
     Burrow::FPose Pose{};
     SnakeArt::FFeedPose Feed{};
-    if (Sandy)
+    if (Match.Exploded)
+    {
+        if (Wake->GetNumSections())
+            Wake->ClearAllMeshSections();
+        SnakeArt::Wrappers(Match, Detail, Fireflies);
+    }
+    else if (Sandy)
     {
         Pose = Burrow::Pose(Match, Time, Showcase);
         SnakeArt::Worm(Match, Time, Pose, Skin, Detail);
@@ -175,17 +185,27 @@ void FHabitat::Frame(const FSnakeMatch &Match, double Delta, double Aspect)
         Feed = SnakeArt::Feeding(Biome, Match, Time);
         SnakeArt::Reptile(Biome, Match, Time, Feed, Skin, Detail);
     }
+    if (!Showcase && !Match.Exploded)
+        SnakeArt::Pickups(Match, Biome, Detail, Fireflies);
     Wind.Upload(Dust, true);
-    const bool VisibleFruit = Match.Phase != FSnakeMatch::EPhase::Won;
-    if (VisibleFruit)
-    {
-        FVector P = FSnakeMatch::Point(Match.Food);
+    const bool VisibleFruit = !Match.Exploded && Match.Phase != FSnakeMatch::EPhase::Won;
+    auto DrawFruit = [&](bool Secondary, UProceduralMeshComponent *Part, int Kind, int &Cached) {
+        if (!VisibleFruit || (Secondary && (Showcase || Match.Extra.Left <= 0)))
+        {
+            Part->SetVisibility(false);
+            Climate.FruitContact(FVector::ZeroVector, 0, FVector::ZeroVector, Secondary);
+            return;
+        }
+        const auto Cell = Secondary ? Match.Extra.Cell : Match.Food;
+        const bool Targeted = !Showcase && Cell == Match.Cells[0] + Match.Direction;
+        const double Spin = Time + (Secondary ? 1.7 : 0.);
+        FVector P = FSnakeMatch::Point(Cell);
         double Scale = 1.;
         if (Showcase)
             P = Sandy ? FVector(-6, 127, 0) : FVector(-65, 47, 0);
-        else if (Sandy)
+        else if (Sandy && Targeted)
             P = Pose.Fruit(P);
-        else
+        else if (!Sandy && Targeted)
         {
             // Центр плода движется между челюстями, затем уходит за глотку.
             const double T = Feed.Intake;
@@ -194,35 +214,32 @@ void FHabitat::Frame(const FSnakeMatch &Match, double Delta, double Aspect)
             P = FMath::Lerp(P, Target, FMath::SmoothStep(0., .51, T));
         }
         if (Sandy)
-            Scale = (Showcase ? .59 : .8) * (1 - .97 * FMath::SmoothStep(.46, 1., Pose.Intake));
-        Scale *= FMath::SmoothStep(0., .23, Match.BiteAge);
+            Scale = (Showcase ? .59 : .8) * (!Targeted ? 1. : 1 - .97 * FMath::SmoothStep(.46, 1., Pose.Intake));
+        if (!Showcase)
+            Scale *= Match.FruitScale(Secondary);
         // Геометрия и песчинки постоянны для данного вида. Перемещаем компонент целиком.
-        if (LoadedFruit != FruitKind)
+        if (Cached != Kind)
         {
             FSurface Mesh;
-            SnakeArt::Fruit(FruitKind, Biome, Mesh);
-            Fruits::Upload(Mesh, Produce, Fruits::Catalog[Biome][FruitKind], Sandy);
-            LoadedFruit = FruitKind;
+            SnakeArt::Fruit(Kind, Biome, Mesh);
+            Fruits::Upload(Mesh, Part, Fruits::Catalog[Biome][Kind], Sandy);
+            Cached = Kind;
         }
-        const FQuat Rotation = FRotator(6 * sin(Time * 2.6), Time * 31, 7 * cos(Time * 2)).Quaternion();
-        const FVector Bob(0, 0, (4 + 3 * sin(Time * 3.8)) * Scale);
-        Produce->SetWorldTransform(FTransform(Rotation, P + Offset + Bob, FVector(FMath::Max(.001, Scale))));
-        Produce->SetVisibility(Scale > .001);
+        const FQuat Rotation = FRotator(6 * sin(Spin * 2.6), Spin * 31, 7 * cos(Spin * 2)).Quaternion();
+        const FVector Bob(0, 0, (4 + 3 * sin(Spin * 3.8)) * Scale);
+        Part->SetWorldTransform(FTransform(Rotation, P + Offset + Bob, FVector(FMath::Max(.001, Scale))));
+        Part->SetVisibility(Scale > .001);
         // У кистей ягод центр смещён, а узкая ось не отражает размер всей грозди.
         // Поворачиваем основание вместе с плодом и сохраняем площадь его проекции.
-        const FBox &Bounds = Produce->GetProcMeshSection(0)->SectionLocalBox;
+        const FBox &Bounds = Part->GetProcMeshSection(0)->SectionLocalBox;
         const FVector Extent = Bounds.GetExtent();
         const FVector Center = Bounds.GetCenter();
-        const FVector Base =
-            Produce->GetComponentTransform().TransformPosition({Center.X, Center.Y, Bounds.Min.Z});
+        const FVector Base = Part->GetComponentTransform().TransformPosition({Center.X, Center.Y, Bounds.Min.Z});
         const double Radius = Scale * FMath::Sqrt(Extent.X * Extent.Y);
-        Climate.FruitContact(Base, Radius, LightRay);
-    }
-    else
-    {
-        Produce->SetVisibility(false);
-        Climate.FruitContact(FVector::ZeroVector, 0, FVector::ZeroVector);
-    }
+        Climate.FruitContact(Base, Radius, LightRay, Secondary);
+    };
+    DrawFruit(false, Produce, FruitKind, LoadedFruit);
+    DrawFruit(true, ExtraProduce, ExtraKind, LoadedExtra);
     Juice.Frame(Match, Climate, Biome, Delta, Detail);
     const int FirstWing = Detail.Points.Num();
     if (!Sandy && Motion && !Climate.Raining())
