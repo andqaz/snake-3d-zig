@@ -4,7 +4,7 @@ import { atmosphere } from "./atmosphere.js";
 import { languages } from "./language.js?v=4";
 import { gallery } from "./gallery.js";
 const $ = (s) => document.querySelector(s);
-const dictionary = await fetch("i18n.json?v=5").then((r) => r.json());
+const dictionary = await fetch("i18n.json?v=6").then((r) => r.json());
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const colors = ["#bcf582", "#ffb374", "#a5e9ff", "#ffd181", "#ffe179"];
 const backgrounds = ["#061915", "#21120f", "#071923", "#26190c", "#1a1c0d"];
@@ -22,6 +22,30 @@ const updateLanguage = languages(dictionary, (code) => {
     localStorage.setItem("zig-language", code);
   } catch {
     /* Ссылка сохраняет выбор, если хранилище недоступно. */
+  }
+});
+const menu = $("#site-menu");
+const toggle = $("#menu-toggle");
+
+function setMenu(open) {
+  menu.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  sync();
+}
+toggle.onclick = () => setMenu(menu.hidden);
+menu.onclick = (event) => {
+  if (event.target.closest("a")) setMenu(false);
+};
+function closeOutside(event) {
+  if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target))
+    setMenu(false);
+}
+document.addEventListener("pointerdown", closeOutside);
+document.addEventListener("focusin", closeOutside);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !menu.hidden) {
+    setMenu(false);
+    toggle.focus({ preventScroll: true });
   }
 });
 const duration = 10000;
@@ -89,6 +113,11 @@ function habitat(i) {
     world: String(n),
   });
   $("#start").href = "./play/?" + query;
+  $("#menu-play").href = $("#start").href;
+  // В атласе Unreal миры идут подряд, за исключением степи в четвёртом ряду.
+  const tile = [1, 2, 3, 4, 25][n];
+  menu.style.setProperty("--world-x", tile % 8);
+  menu.style.setProperty("--world-y", Math.floor(tile / 8));
   const style = document.documentElement.style;
   style.setProperty("--accent", colors[n]);
   style.setProperty("--bg", backgrounds[n]);
@@ -142,6 +171,7 @@ function sync() {
   const active =
     visible &&
     running &&
+    menu.hidden &&
     !document.hidden &&
     !$("dialog[open]");
   hero.classList.toggle("moving", active && !reduced.matches);
@@ -168,6 +198,9 @@ function language(code) {
   document
     .querySelectorAll("[data-t]")
     .forEach((el) => (el.textContent = locale[el.dataset.t]));
+  toggle.setAttribute("aria-label", locale.menu);
+  toggle.title = locale.menu;
+  menu.dir = document.dir;
   updateLanguage(code);
   habitat(world);
   rotate(running);

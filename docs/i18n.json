@@ -1,5 +1,6 @@
 {
   "en": {
+    "menu": "Menu",
     "name": "English",
     "short": "Grow a snake across five living worlds. Chase 35 kinds of fruit and take the reins of a sandworm in the dunes.",
     "rules": "Use the arrows, WASD or a controller. Every fruit makes you longer. Keep clear of your tail, the edges and the walls that rise from the ground. Can you fill all 225 squares?",
@@ -39,6 +40,7 @@
     "notAvailable": "Not yet available"
   },
   "zh": {
+    "menu": "菜单",
     "name": "简体中文",
     "short": "在五个生机勃勃的世界里操控小蛇，收集35种果实，还能在沙丘里化身沙虫。",
     "rules": "用方向键、WASD 或手柄移动。每吃一颗果实，身体就会变长。避开尾巴、边界和从地面升起的墙。你能填满全部225格吗？",
@@ -72,6 +74,7 @@
     "notAvailable": "暂不可用"
   },
   "hi": {
+    "menu": "मेन्यू",
     "name": "हिन्दी",
     "short": "पाँच जीवंत दुनियाओं में साँप को बढ़ाएँ। 35 तरह के फल खोजें और टीलों में रेत के विशाल कीड़े को चलाएँ।",
     "rules": "तीर कुंजियों, WASD या कंट्रोलर से खेलें। हर फल से लंबाई बढ़ती है। पूँछ, किनारों और ज़मीन से उठती दीवारों से बचें। क्या आप सभी 225 खाने भर सकते हैं?",
@@ -105,6 +108,7 @@
     "notAvailable": "अभी उपलब्ध नहीं है"
   },
   "es": {
+    "menu": "Menú",
     "name": "Español",
     "short": "Haz crecer tu serpiente en cinco mundos vivos. Busca 35 tipos de fruta y guía a un gusano de arena entre las dunas.",
     "rules": "Usa las flechas, WASD o un mando. Cada fruta te alarga. Esquiva tu cola, los bordes y los muros que surgen del suelo. ¿Puedes llenar las 225 casillas?",
@@ -144,6 +148,7 @@
     "notAvailable": "Aún no disponible"
   },
   "ar": {
+    "menu": "القائمة",
     "name": "العربية",
     "short": "قد ثعبانك عبر خمسة عوالم نابضة بالحياة. اجمع 35 نوعًا من الثمار وتحكّم بدودة الرمال بين الكثبان.",
     "rules": "استخدم الأسهم أو WASD أو ذراع التحكم. يزداد طولك مع كل ثمرة. تجنّب ذيلك والحواف والجدران التي ترتفع من الأرض. هل تستطيع ملء المربعات الـ225؟",
@@ -183,6 +188,7 @@
     "notAvailable": "غير متاح بعد"
   },
   "fr": {
+    "menu": "Menu",
     "name": "Français",
     "short": "Faites grandir votre serpent dans cinq mondes animés. Cherchez 35 sortes de fruits et dirigez un ver des sables dans les dunes.",
     "rules": "Utilisez les flèches, WASD ou une manette. Chaque fruit vous allonge. Évitez votre queue, les bords et les murs qui surgissent du sol. Saurez-vous remplir les 225 cases ?",
@@ -222,6 +228,7 @@
     "notAvailable": "Pas encore disponible"
   },
   "bn": {
+    "menu": "মেনু",
     "name": "বাংলা",
     "short": "পাঁচটি প্রাণবন্ত জগতে সাপ বড় করুন। ৩৫ রকমের ফল খুঁজুন আর বালিয়াড়িতে বিশাল বালুকীট চালান।",
     "rules": "তিরচিহ্নের কী, WASD বা কন্ট্রোলার ব্যবহার করুন। প্রতিটি ফলে সাপ লম্বা হয়। লেজ, সীমানা আর মাটি থেকে ওঠা দেয়াল এড়িয়ে চলুন। সব ২২৫টি ঘর ভরতে পারবেন?",
@@ -261,6 +268,7 @@
     "notAvailable": "এখনও উপলব্ধ নয়"
   },
   "pt": {
+    "menu": "Menu",
     "name": "Português",
     "short": "Faça a cobra crescer em cinco mundos vivos. Procure 35 tipos de frutas e controle um verme da areia nas dunas.",
     "rules": "Use as setas, WASD ou um controle. Cada fruta aumenta seu comprimento. Desvie da cauda, das bordas e dos muros que saem do chão. Consegue ocupar as 225 casas?",
@@ -300,6 +308,7 @@
     "notAvailable": "Ainda não disponível"
   },
   "id": {
+    "menu": "Menu",
     "name": "Bahasa Indonesia",
     "short": "Besarkan ularmu di lima dunia yang hidup. Cari 35 jenis buah dan kendalikan cacing pasir di antara bukit pasir.",
     "rules": "Gunakan tombol panah, WASD, atau kontroler. Setiap buah membuatmu lebih panjang. Hindari ekor, tepi arena, dan dinding yang muncul dari tanah. Bisakah kamu memenuhi 225 petak?",
@@ -339,6 +348,7 @@
     "notAvailable": "Belum tersedia"
   },
   "ur": {
+    "menu": "مینو",
     "name": "اردو",
     "short": "پانچ جیتی جاگتی دنیاؤں میں سانپ کو بڑا کریں۔ 35 اقسام کے پھل تلاش کریں اور ٹیلوں میں ریت کے کیڑے کو چلائیں۔",
     "rules": "تیر والے بٹن، WASD یا کنٹرولر استعمال کریں۔ ہر پھل سے لمبائی بڑھتی ہے۔ دم، کناروں اور زمین سے اٹھتی دیواروں سے بچیں۔ کیا آپ تمام 225 خانے بھر سکتے ہیں؟",
@@ -378,6 +388,7 @@
     "notAvailable": "ابھی دستیاب نہیں"
   },
   "ru": {
+    "menu": "Меню",
     "name": "Русский",
     "short": "Вырастите змейку в пяти живых мирах. Собирайте 35 видов плодов и управляйте песчаным червём среди барханов.",
     "rules": "Управляйте стрелками, WASD или геймпадом. Каждый плод удлиняет змейку. Обходите собственный хвост, границы поля и вырастающие из земли стены. Сможете занять все 225 клеток?",
@@ -417,6 +428,7 @@
     "notAvailable": "Пока недоступно"
   },
   "de": {
+    "menu": "Menü",
     "name": "Deutsch",
     "short": "Lass deine Schlange in fünf lebendigen Welten wachsen. Finde 35 Fruchtsorten und steuere einen Sandwurm durch die Dünen.",
     "rules": "Spiele mit Pfeiltasten, WASD oder Controller. Jede Frucht macht dich länger. Weiche deinem Schwanz, dem Rand und aufsteigenden Mauern aus. Schaffst du alle 225 Felder?",
@@ -456,6 +468,7 @@
     "notAvailable": "Noch nicht verfügbar"
   },
   "ja": {
+    "menu": "メニュー",
     "name": "日本語",
     "short": "5つの世界でヘビを育てよう。35種類の果実を集め、砂丘では巨大なサンドワームを操ろう。",
     "rules": "矢印キー、WASD、コントローラーで移動します。果実を食べるたびに体が伸びます。自分の尾や外周、地面からせり上がる壁を避けて、全225マスを埋められますか？",
@@ -495,6 +508,7 @@
     "notAvailable": "現在利用できません"
   },
   "vi": {
+    "menu": "Menu",
     "name": "Tiếng Việt",
     "short": "Nuôi rắn dài ra trong năm thế giới sống động. Tìm 35 loại quả và điều khiển sâu cát giữa những đụn cát.",
     "rules": "Dùng phím mũi tên, WASD hoặc tay cầm. Mỗi quả giúp rắn dài thêm. Tránh đuôi, mép sân và những bức tường trồi lên. Bạn có thể lấp đầy cả 225 ô không?",
@@ -534,6 +548,7 @@
     "notAvailable": "Chưa khả dụng"
   },
   "sw": {
+    "menu": "Menyu",
     "name": "Kiswahili",
     "short": "Mkuze nyoka wako katika mandhari tano. Tafuta aina 35 za matunda na uongoze mnyoo wa jangwani kwenye matuta ya mchanga.",
     "rules": "Tumia vitufe vya mishale, WASD au kidhibiti. Kila tunda hukuongeza urefu. Epuka mkia wako, kingo na kuta zinazoinuka ardhini. Unaweza kujaza visanduku vyote 225?",
@@ -573,6 +588,7 @@
     "notAvailable": "Bado haipatikani"
   },
   "tr": {
+    "menu": "Menü",
     "name": "Türkçe",
     "short": "Beş canlı dünyada yılanını büyüt. 35 çeşit meyve bul ve kum tepelerinde dev bir kum solucanını yönet.",
     "rules": "Ok tuşları, WASD veya oyun kumandasıyla ilerle. Her meyve seni uzatır. Kuyruğundan, kenarlardan ve yerden yükselen duvarlardan kaç. 225 karenin tümünü doldurabilir misin?",
@@ -612,6 +628,7 @@
     "notAvailable": "Henüz kullanılamıyor"
   },
   "ko": {
+    "menu": "메뉴",
     "name": "한국어",
     "short": "생동감 넘치는 다섯 세계에서 뱀을 키우세요. 과일 35종을 찾고 모래 언덕에서 거대한 모래벌레를 조종하세요.",
     "rules": "방향키, WASD 또는 게임패드로 움직이세요. 과일을 먹을 때마다 몸이 길어집니다. 꼬리와 경계, 솟아오르는 벽을 피해 225칸을 모두 채울 수 있을까요?",
@@ -651,6 +668,7 @@
     "notAvailable": "아직 이용할 수 없음"
   },
   "it": {
+    "menu": "Menu",
     "name": "Italiano",
     "short": "Fai crescere il serpente in cinque mondi animati. Cerca 35 tipi di frutta e guida un verme delle sabbie tra le dune.",
     "rules": "Usa le frecce, WASD o un controller. Ogni frutto ti allunga. Evita la coda, i bordi e i muri che emergono dal terreno. Riesci a occupare tutte le 225 caselle?",
@@ -690,6 +708,7 @@
     "notAvailable": "Non ancora disponibile"
   },
   "pl": {
+    "menu": "Menu",
     "name": "Polski",
     "short": "Hoduj węża w pięciu tętniących życiem światach. Znajdź 35 rodzajów owoców i poprowadź piaskowego robaka przez wydmy.",
     "rules": "Użyj strzałek, WASD lub kontrolera. Każdy owoc wydłuża węża. Omijaj ogon, krawędzie i ściany wyrastające z ziemi. Zapełnisz wszystkie 225 pól?",
@@ -729,6 +748,7 @@
     "notAvailable": "Jeszcze niedostępne"
   },
   "uk": {
+    "menu": "Меню",
     "name": "Українська",
     "short": "Виростіть змійку в п’яти живих світах. Збирайте 35 видів плодів і керуйте піщаним черв’яком серед барханів.",
     "rules": "Керуйте стрілками, WASD або геймпадом. Кожен плід подовжує змійку. Оминайте хвіст, межі поля й стіни, що виростають із землі. Чи зможете зайняти всі 225 клітинок?",
@@ -768,6 +788,7 @@
     "notAvailable": "Поки недоступно"
   },
   "kk": {
+    "menu": "Мәзір",
     "name": "Қазақша",
     "short": "Бес әлемде жыланыңызды өсіріңіз. Жемістің 35 түрін жинап, шағылдар арасында алып құмқұртты басқарыңыз.",
     "rules": "Бағыт пернелерін, WASD немесе геймпадты қолданыңыз. Әр жеміс жыланды ұзартады. Құйрыққа, алаң шетіне және жерден көтерілетін қабырғаларға соғылмаңыз. Барлық 225 торды толтыра аласыз ба?",
