@@ -44,5 +44,10 @@ if($Playback){
     $audioLog=Join-Path $profile 'playback.log'
     $audioRun=Start-Process -WindowStyle Hidden -PassThru -Wait -FilePath $exe -ArgumentList "-RenderOffscreen -windowed -ResX=960 -ResY=600 -UserDir=$profile -abslog=$audioLog -dx12 -SnakeCheck -SnakeAudioCheck -enablesound -muteaudio -unattended -nosplash"
     if($audioRun.ExitCode -ne 0 -or !(Select-String -Path $audioLog -SimpleMatch 'Playback passed') -or (Select-String -Path $audioLog -Pattern 'Error:|Fatal error|Assertion failed')){throw "Ошибка проверки звука в $audioLog"}
-    Get-Content $audioLog | Select-String 'Audio transition passed|Playback passed'
+    foreach($world in 0..4){
+        if(!(Select-String -Path $audioLog -SimpleMatch "Snake voice passed world $world")){
+            throw "Нет подтверждения звука существа в мире $world"
+        }
+    }
+    Get-Content $audioLog | Select-String 'Audio transition passed|Snake voice passed|Playback passed'
 }

@@ -58,9 +58,11 @@ void ASnakeHUD::Icon(int Id, float X, float Y, float S)
     case FSnakeProfile::Speed:
         Index = 9;
         break;
+    case FSnakeProfile::WallFX:
     case FSnakeProfile::Obstacles:
         Index = 10;
         break;
+    case FSnakeProfile::RecordFX:
     case Board:
         Index = 11;
         break;
@@ -82,6 +84,26 @@ void ASnakeHUD::Icon(int Id, float X, float Y, float S)
     case Video:
         Index = 16;
         break;
+    case FSnakeProfile::FruitFX:
+        Index = 21;
+        break;
+    case FSnakeProfile::Hiss: {
+        const int World = Scene.Biome == Biomes::Dunes ? Biomes::Grove : Scene.Biome;
+        if (Coils.IsValidIndex(World) && Coils[World])
+        {
+            const int Frame = int(FMath::Fmod(Clock, 2.) * 32);
+            DrawTexture(Coils[World], X - 19 * S, Y - 19 * S, 38 * S, 38 * S, (Frame % 8) / 8.f, (Frame / 8) / 8.f,
+                        .125f, .125f);
+        }
+        return;
+    }
+    case FSnakeProfile::MenuFX:
+        Index = 19;
+        break;
+    case FSnakeProfile::DefeatFX:
+        Index = 13;
+        break;
+    case FSnakeProfile::AllSound:
     case Sound:
         Index = 17;
         break;

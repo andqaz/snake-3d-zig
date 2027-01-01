@@ -231,7 +231,19 @@ void ASnakeHUD::Verify()
         Selection = 1;
         Choose(1);
         check(Screen == Page::Audio);
+        check(Profile.Values[FSnakeProfile::Camera] == FHabitat::Cinematic);
+        for (int I = FSnakeProfile::AllSound; I < FSnakeProfile::Count; ++I)
+            check(Profile.Values[I] == 1);
         Selection = 0;
+        Choose(1);
+        check(!Profile.Level(FSnakeProfile::Music) && !Profile.Effect(FSnakeProfile::Hiss) &&
+              !Profile.Level(FSnakeProfile::Nature) && !Profile.Level(FSnakeProfile::Ambience));
+        Choose(1);
+        Selection = 1;
+        Choose(0);
+        check(!Profile.Level(FSnakeProfile::Music));
+        Choose(0);
+        check(Profile.Level(FSnakeProfile::Music) == 4);
         Choose(1);
         break;
     case 457:

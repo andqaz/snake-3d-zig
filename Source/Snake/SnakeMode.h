@@ -117,7 +117,15 @@ private:
     void SyncClimateAudio();
     void SongFinished(UAudioComponent *Finished);
     int NextSong(int World);
-    void Cue(const TCHAR *Name);
+    void Cue(const TCHAR *Name, FSnakeProfile::Option Category = FSnakeProfile::MenuFX);
+    UPROPERTY()
+    TObjectPtr<USoundWave> HissClip;
+    UPROPERTY()
+    TObjectPtr<UAudioComponent> HissChannel;
+    FRandomStream VoiceRandom;
+    double HissDelay = 0;
+    /// Отсчитывает игровой интервал и запускает шипение вдали от укуса или подъёма стены.
+    void UpdateHiss(double Dt);
     void Apply();
     void Open(Page Next);
     void Choose(int Step);

@@ -44,6 +44,8 @@ For Flatpak, run `bash Tools/native/flatpak.sh ZIG-Linux-x86_64.tar.gz docs/asse
 
 ### WebGPU
 
+The browser build uses the bundled Zig Labels font for Arabic, Urdu, Hindi and Bengali because this Unreal target omits ICU and HarfBuzz. After editing `Content/Interface/languages.tsv`, run `python Tools/web/shape_labels.py "$engine"` with FontTools and uharfbuzz installed before packaging. The font is derived from Noto and distributed under the [SIL Open Font License](Content/Interface/ziglabels-OFL.txt).
+
 Install the Wasm platform for UE 5.9 and activate Emscripten 6.0.10. With `$engine` set as above, use a fresh output directory outside the checkout.
 
 ```powershell

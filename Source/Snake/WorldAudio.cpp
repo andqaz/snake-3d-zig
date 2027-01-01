@@ -23,11 +23,25 @@ USoundWave *WorldClip(int World, const FString &Suffix)
 } // namespace
 void ASnakeHUD::WallSound(bool Rising)
 {
-    const float Gain = Profile.Values[FSnakeProfile::Effects] * .085f;
+    const float Gain = Profile.Effect(FSnakeProfile::WallFX) * .085f;
     if (Gain <= 0)
         return;
     if (auto *Clip = WorldClip(Scene.Biome, Rising ? TEXT("Rise") : TEXT("Sink")))
         WallChannel = UGameplayStatics::SpawnSound2D(this, Clip, Gain);
+}
+void ASnakeHUD::UpdateHiss(double Dt)
+{
+    if (!HissClip || Match.Phase != FSnakeMatch::EPhase::Moving)
+        return;
+    const float Volume = Profile.Effect(FSnakeProfile::Hiss) * .055f;
+    if (Volume <= 0)
+        return;
+    HissDelay -= Dt;
+    if (HissDelay > 0 || Match.Catch() > 0 || Match.BiteAge < 1.5 ||
+        (IsValid(WallChannel) && WallChannel->IsPlaying()))
+        return;
+    HissChannel = UGameplayStatics::SpawnSound2D(this, HissClip, Volume, VoiceRandom.FRandRange(.94f, 1.06f));
+    HissDelay = VoiceRandom.FRandRange(25, 55);
 }
 int ASnakeHUD::NextSong(int World)
 {
@@ -54,7 +68,7 @@ void ASnakeHUD::SyncClimateAudio()
     const float Fade = Profile.Values[FSnakeProfile::Weather] == FSnakeWeather::Automatic ? 4.f : .65f;
     if (RainLoop)
     {
-        float Volume = Profile.Values[FSnakeProfile::Ambience] * .058f;
+        float Volume = Profile.Level(FSnakeProfile::Ambience) * .058f;
         if (!Scene.Climate.Raining() || !Volume)
         {
             if (RainLoop->IsPlaying())
@@ -72,6 +86,8 @@ void ASnakeHUD::SyncWorldAudio()
     const int World = Scene.Biome;
     const bool Changed = SoundWorld != World;
     SoundWorld = World;
+    if (Changed)
+        HissClip = World == Biomes::Dunes ? nullptr : WorldClip(World, TEXT("Hiss"));
     auto Sync = [&](TObjectPtr<UAudioComponent> &Channel, float Gain, bool Music) {
         if (Channel && (Changed || Gain <= 0))
         {
@@ -103,8 +119,8 @@ void ASnakeHUD::SyncWorldAudio()
             Channel->FadeIn(.52f, Gain, Seek);
         }
     };
-    Sync(Track, Profile.Values[FSnakeProfile::Music] * .055f, true);
-    Sync(NatureLoop, Profile.Values[FSnakeProfile::Nature] * (Scene.Climate.Raining() ? .024f : .046f), false);
+    Sync(Track, Profile.Level(FSnakeProfile::Music) * .055f, true);
+    Sync(NatureLoop, Profile.Level(FSnakeProfile::Nature) * (Scene.Climate.Raining() ? .024f : .046f), false);
 }
 
 #if !UE_BUILD_SHIPPING
@@ -125,6 +141,12 @@ void VerifySoundBanks()
         auto *Air = WorldClip(World, TEXT("Air"));
         check(Air && Air->bLooping);
         Unique.Add(Air);
+        if (World != Biomes::Dunes)
+        {
+            auto *Voice = WorldClip(World, TEXT("Hiss"));
+            check(Voice && !Voice->bLooping && Voice->Duration > .6f && Voice->Duration < 3.f);
+            Unique.Add(Voice);
+        }
         auto *Bite = WorldClip(World, TEXT("Bite"));
         check(Bite && !Bite->bLooping && Bite->Duration > .1f);
         Unique.Add(Bite);
@@ -135,7 +157,7 @@ void VerifySoundBanks()
             Unique.Add(Wall);
         }
     }
-    check(Unique.Num() == Biomes::Count * 7);
+    check(Unique.Num() == Biomes::Count * 7 + Biomes::Count - 1);
 }
 #endif
 
@@ -161,6 +183,31 @@ void ASnakeHUD::VerifyPlayback()
         Scene.FruitKind = World % Fruits::Count;
         BiteSound();
         check(!BiteChannels.IsEmpty() && BiteChannels.Last()->IsPlaying());
+        if (IsValid(WallChannel))
+        {
+            WallChannel->Stop();
+            WallChannel = nullptr;
+        }
+        Match.Phase = FSnakeMatch::EPhase::Moving;
+        Match.BiteAge = 5;
+        HissDelay = 1.;
+        UpdateHiss(.25);
+        if (World != Biomes::Dunes)
+        {
+            check(HissDelay == .75);
+            Profile.Values[FSnakeProfile::Hiss] = 0;
+            UpdateHiss(1.);
+            check(HissDelay == .75);
+            Profile.Values[FSnakeProfile::Hiss] = 1;
+            UpdateHiss(1.);
+            check(HissChannel && HissChannel->IsPlaying() && HissDelay >= 25 && HissDelay <= 55);
+            HissChannel->Stop();
+            HissChannel = nullptr;
+        }
+        else
+            check(!HissClip && !HissChannel);
+        Match.Phase = FSnakeMatch::EPhase::Ready;
+        UE_LOG(LogTemp, Display, TEXT("Snake voice passed world %d"), World);
         WallSound(true);
         check(WallChannel && WallChannel->IsPlaying());
         Initial = LastSong[World];

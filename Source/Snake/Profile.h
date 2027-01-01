@@ -41,11 +41,83 @@ struct FSnakeProfile
         TimeOfDay,
         DayCycle,
         CycleLength,
+        AllSound,
+        Hiss,
+        FruitFX,
+        WallFX,
+        MenuFX,
+        RecordFX,
+        DefeatFX,
+        MusicOn,
+        EffectsOn,
+        NatureOn,
+        RainOn,
         Count
     };
-    int Values[Count] = {0, 1, 3, 3, 3, 5, 1, 1, 2, 3, 1, 4, 7, 0, 1, 4, 5, 5, 0, 1, 1, 0, 2};
-    static constexpr int Max[Count] = {
-        Biomes::Count - 1, 2, 3, 3, 3, 5, 3, 1, 4, 3, 1, 10, 10, 3, 1, 4, 10, 10, 1, 1, 3, 1, 4};
+    int Values[Count] = {0, 1, 3, 3, 3, 5, 1, 1, 2, 3, 1, 4, 7, 0, 1, 4, 5,
+                         5, 0, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    static constexpr int Max[Count] = {Biomes::Count - 1,
+                                       2,
+                                       3,
+                                       3,
+                                       3,
+                                       5,
+                                       3,
+                                       1,
+                                       4,
+                                       3,
+                                       1,
+                                       10,
+                                       10,
+                                       3,
+                                       1,
+                                       4,
+                                       10,
+                                       10,
+                                       1,
+                                       1,
+                                       3,
+                                       1,
+                                       4,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1,
+                                       1};
+    /// Возвращает выключатель для регулятора громкости либо Count для остальных строк.
+    static Option AudioSwitch(int Id)
+    {
+        switch (Id)
+        {
+        case Music:
+            return MusicOn;
+        case Effects:
+            return EffectsOn;
+        case Nature:
+            return NatureOn;
+        case Ambience:
+            return RainOn;
+        default:
+            return Count;
+        }
+    }
+    /// Уровень канала от 0 до 10 с учётом общего выключателя, не меняет сохранённое значение.
+    int Level(Option Volume) const
+    {
+        const Option Switch = AudioSwitch(Volume);
+        return Switch != Count && Values[AllSound] && Values[Switch] ? Values[Volume] : 0;
+    }
+    /// Уровень игрового эффекта с учётом его индивидуального переключателя.
+    int Effect(Option Group) const
+    {
+        return Values[Group] ? Level(Effects) : 0;
+    }
     FString Language, GraphicsDevice;
     /// Измеряет производительность на новом устройстве. Возвращает признак изменения профиля.
     bool DetectGraphics();

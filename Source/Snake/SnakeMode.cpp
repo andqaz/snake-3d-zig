@@ -48,6 +48,7 @@ void ASnakeHUD::BeginPlay()
     FirstLanguage = !Languages.Load(Profile.Language);
     if (Profile.DetectGraphics())
         Profile.Save();
+    VoiceRandom.GenerateNewSeed();
     Scene.Setup(PlayerOwner);
     PlayerOwner->SetInputMode(
         FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(
@@ -63,23 +64,26 @@ void ASnakeHUD::EndPlay(const EEndPlayReason::Type Reason)
         Profile.Save();
     Super::EndPlay(Reason);
 }
-void ASnakeHUD::Cue(const TCHAR *Name)
+void ASnakeHUD::Cue(const TCHAR *Name, Opt::Option Category)
 {
-    if (!Profile.Values[Opt::Effects])
+    const int Gain = Profile.Effect(Category);
+    if (!Gain)
         return;
     FString Path = FString::Printf(TEXT("/Game/Sounds/%s.%s"), Name, Name);
     if (auto *Wave = LoadObject<USoundWave>(nullptr, *Path))
-        UGameplayStatics::PlaySound2D(this, Wave, Profile.Values[Opt::Effects] * .09f);
+        UGameplayStatics::PlaySound2D(this, Wave, Gain * .09f);
 }
 void ASnakeHUD::Apply()
 {
     const auto &V = Profile.Values;
     Profile.Graphics();
     if (IsValid(WallChannel))
-        WallChannel->SetVolumeMultiplier(V[Opt::Effects] * .085f);
+        WallChannel->SetVolumeMultiplier(Profile.Effect(Opt::WallFX) * .085f);
+    if (IsValid(HissChannel))
+        HissChannel->SetVolumeMultiplier(Profile.Effect(Opt::Hiss) * .055f);
     for (auto &Voice : BiteChannels)
         if (IsValid(Voice.Get()))
-            Voice->SetVolumeMultiplier(V[Opt::Effects] * .085f);
+            Voice->SetVolumeMultiplier(Profile.Effect(Opt::FruitFX) * .085f);
     Scene.Climate.Select(V[Opt::Weather]);
     Scene.Lighting.Configure(V[Opt::TimeOfDay], V[Opt::DayCycle] != 0, V[Opt::CycleLength]);
     if (Scene.Biome != V[Opt::World])
@@ -99,6 +103,7 @@ void ASnakeHUD::StartRound()
     Paused = false;
     NewRecord = false;
     RecordTime = -10;
+    HissDelay = VoiceRandom.FRandRange(16, 30);
     Scene.Juice.Reset();
     RoundBest = Profile.Record();
     Match = FSnakeMatch();
@@ -133,6 +138,7 @@ void ASnakeHUD::Simulate(double Dt)
         WallSound(true);
     if (Raised && !Match.Wall.Cells.IsEmpty() && Match.Wall.Age >= Match.Wall.LowerAt)
         WallSound(false);
+    UpdateHiss(Dt);
     if (Ate)
     {
         Scene.FruitKind = (Scene.FruitKind + 1) % Fruits::Count;
@@ -141,7 +147,7 @@ void ASnakeHUD::Simulate(double Dt)
         {
             NewRecord = true;
             RecordTime = Clock;
-            Cue(TEXT("Record"));
+            Cue(TEXT("Record"), Opt::RecordFX);
         }
     }
     if (Ate || Checkpoint)
@@ -149,7 +155,8 @@ void ASnakeHUD::Simulate(double Dt)
     if (Match.Phase == Phase::Dead || Match.Phase == Phase::Won)
     {
         if (Match.DefeatAge == 0)
-            Cue(Match.Phase == Phase::Won ? TEXT("Record") : TEXT("Fall"));
+            Cue(Match.Phase == Phase::Won ? TEXT("Record") : TEXT("Fall"),
+                Match.Phase == Phase::Won ? Opt::RecordFX : Opt::DefeatFX);
         if (Match.DefeatAge > .98)
         {
             Profile.Games++;

@@ -27,7 +27,11 @@ void ASnakeHUD::BuildRows()
         Add(Name, Id, Labels[Profile.Values[Id]]);
     };
     auto Percent = [&](const TCHAR *Name, Opt::Option Id, int Offset = 0) {
-        Add(Name, Id, FString::Printf(TEXT("%d %%"), Offset + Profile.Values[Id] * 10));
+        const auto Switch = Opt::AudioSwitch(Id);
+        if (Switch != Opt::Count && (!Profile.Values[Switch] || Profile.Values[Id] == 0))
+            Add(Name, Id, Toggle[0]);
+        else
+            Add(Name, Id, FString::Printf(TEXT("%d %%"), Offset + Profile.Values[Id] * 10));
     };
     switch (Screen)
     {
@@ -88,10 +92,17 @@ void ASnakeHUD::BuildRows()
         break;
     case Page::Audio:
         Heading = TEXT("Звук");
+        Option(TEXT("Все звуки"), Opt::AllSound, Toggle);
         Percent(TEXT("Музыка"), Opt::Music);
         Percent(TEXT("Эффекты"), Opt::Effects);
         Percent(TEXT("Окружение"), Opt::Nature);
         Percent(TEXT("Дождь"), Opt::Ambience);
+        Option(TEXT("Шипение"), Opt::Hiss, Toggle);
+        Option(TEXT("Укусы и брызги"), Opt::FruitFX, Toggle);
+        Option(TEXT("Препятствия"), Opt::WallFX, Toggle);
+        Option(TEXT("Кнопки"), Opt::MenuFX, Toggle);
+        Option(TEXT("Рекорды"), Opt::RecordFX, Toggle);
+        Option(TEXT("Игра окончена"), Opt::DefeatFX, Toggle);
         break;
     case Page::Keys:
         Heading = TEXT("Управление");
@@ -126,6 +137,7 @@ void ASnakeHUD::Open(Page Next)
             Channel->SetPaused(Next != Page::Play);
     };
     SyncEffect(WallChannel);
+    SyncEffect(HissChannel);
     for (auto &Voice : BiteChannels)
         SyncEffect(Voice);
     if (Stop)
@@ -196,8 +208,23 @@ void ASnakeHUD::Choose(int Step)
     {
         int N = Opt::Max[Id] + 1;
         int &V = Profile.Values[Id];
-        if (Id == Opt::Nature || Id == Opt::Ambience || Id == Opt::Effects || Id == Opt::Music ||
-            Id == Opt::Resolution)
+        const auto Switch = Opt::AudioSwitch(Id);
+        if (Switch != Opt::Count)
+        {
+            // Нажатие выключает канал без потери уровня, стрелки возвращают регулировку.
+            if (!Step)
+            {
+                Profile.Values[Switch] = !Profile.Values[Switch] || V == 0;
+                if (V == 0)
+                    V = FSnakeProfile().Values[Id];
+            }
+            else
+            {
+                V = FMath::Clamp(V + Step, 0, N - 1);
+                Profile.Values[Switch] = 1;
+            }
+        }
+        else if (Id == Opt::Resolution)
             V = FMath::Clamp(V + Step, 0, N - 1);
         else
             V = (V + Step + N) % N;

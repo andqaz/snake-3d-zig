@@ -141,7 +141,7 @@ void ASnakeHUD::Controls()
     }
     if (OK)
     {
-        Choose(1);
+        Choose(Opt::AudioSwitch(Rows[Selection].Id) == Opt::Count ? 1 : 0);
         return;
     }
     if ((Move(2) || Move(3)) && Rows[Selection].Id < Opt::Count)
@@ -168,8 +168,12 @@ void ASnakeHUD::Controls()
     if (Released && Held == Selection)
     {
         Held = -1;
-        if (Screen == Page::Audio && Rows[Selection].Id < Opt::Count && Mx > X + W * .47f && Mx < X + W * .79f)
+        const auto Switch = Opt::AudioSwitch(Rows[Selection].Id);
+        if (Switch != Opt::Count && (Mx < X + W * .40f || (Mx >= X + W * .79f && Mx < X + W * .91f)))
+            Choose(0);
+        else if (Switch != Opt::Count && Mx > X + W * .47f && Mx < X + W * .79f)
         {
+            Profile.Values[Switch] = 1;
             Profile.Values[Rows[Selection].Id] =
                 FMath::Clamp(FMath::RoundToInt((Mx - X - W * .47f) / (W * .032f)), 0, 10);
             Apply();

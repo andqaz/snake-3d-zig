@@ -9,6 +9,35 @@
 #include "Fonts/SlateFontInfo.h"
 
 #include "Misc/FileHelper.h"
+#if defined(__EMSCRIPTEN__)
+// В Wasm движок собирается без ICU и HarfBuzz. Статические подписи сложных
+// письменностей подготовлены Tools/web/shape_labels.py, исходный словарь остаётся читаемым.
+static void ShapeWebLabels(FSnakeLanguage &Language)
+{
+    TArray<FString> Lines;
+    if (!FFileHelper::LoadFileToStringArray(Lines,
+                                            *(FPaths::ProjectContentDir() / TEXT("Interface/ziglabels.tsv"))))
+    {
+        UE_LOG(LogTemp, Error, TEXT("Web label data unavailable"));
+        return;
+    }
+    TMap<FString, FString> Labels;
+    for (const FString &Line : Lines)
+    {
+        FString Original, Shaped;
+        if (Line.Split(TEXT("\t"), &Original, &Shaped))
+            Labels.Add(Original, Shaped);
+    }
+    auto Replace = [&](TArray<FString> &Values) {
+        for (auto &Value : Values)
+            if (const auto *Glyphs = Labels.Find(Value))
+                Value = *Glyphs;
+    };
+    Replace(Language.Names);
+    for (auto &Row : Language.Rows)
+        Replace(Row.Value);
+}
+#endif
 bool FSnakeLanguage::Load(const FString &saved)
 {
     TArray<FString> lines;
@@ -40,6 +69,9 @@ bool FSnakeLanguage::Load(const FString &saved)
         FString source = values[key];
         Rows.Add(source, MoveTemp(values));
     }
+#if defined(__EMSCRIPTEN__)
+    ShapeWebLabels(*this);
+#endif
     Current = Codes.IndexOfByKey(saved);
     if (Current >= 0)
         return true;
@@ -59,12 +91,15 @@ enum class Script
     Arabic,
     Devanagari,
     Bengali,
+    WebLabel,
     Cjk
 };
 Script Writing(const FString &value)
 {
     for (TCHAR c : value)
     {
+        if (c >= 0xe000 && c <= 0xf8ff)
+            return Script::WebLabel;
         if (c >= 0x600 && c < 0x700)
             return Script::Arabic;
         if (c >= 0x900 && c < 0x980)
@@ -84,6 +119,8 @@ TSharedPtr<const FCompositeFont> Typeface(Script script)
     {
         FString path = FPaths::ProjectContentDir() / TEXT("Interface");
         FString file = TEXT("notosans.ttf");
+        if (script == Script::WebLabel)
+            file = TEXT("ziglabels.ttf");
         if (script == Script::Bengali)
             file = TEXT("notosansbengali.ttf");
         if (script == Script::Devanagari)

@@ -6,12 +6,14 @@
 namespace
 {
 const TCHAR *Group = TEXT("Snake.Profile");
-const TCHAR *Names[] = {TEXT("World"),     TEXT("Speed"),    TEXT("Shadows"),    TEXT("Reflections"),
-                        TEXT("Indirect"),  TEXT("Scale"),    TEXT("AA"),         TEXT("Sync"),
-                        TEXT("Limit"),     TEXT("Camera"),   TEXT("Motion"),     TEXT("Music"),
-                        TEXT("Effects"),   TEXT("Keys"),     TEXT("Buffer"),     TEXT("Weather"),
-                        TEXT("Ambience"),  TEXT("Nature"),   TEXT("Obstacles"),  TEXT("AutoGraphics"),
-                        TEXT("TimeOfDay"), TEXT("DayCycle"), TEXT("CycleLength")};
+const TCHAR *Names[] = {
+    TEXT("World"),     TEXT("Speed"),     TEXT("Shadows"),     TEXT("Reflections"), TEXT("Indirect"),
+    TEXT("Scale"),     TEXT("AA"),        TEXT("Sync"),        TEXT("Limit"),       TEXT("Camera"),
+    TEXT("Motion"),    TEXT("Music"),     TEXT("Effects"),     TEXT("Keys"),        TEXT("Buffer"),
+    TEXT("Weather"),   TEXT("Ambience"),  TEXT("Nature"),      TEXT("Obstacles"),   TEXT("AutoGraphics"),
+    TEXT("TimeOfDay"), TEXT("DayCycle"),  TEXT("CycleLength"), TEXT("AllSound"),    TEXT("Hiss"),
+    TEXT("FruitFX"),   TEXT("WallFX"),    TEXT("MenuFX"),      TEXT("RecordFX"),    TEXT("DefeatFX"),
+    TEXT("MusicOn"),   TEXT("EffectsOn"), TEXT("NatureOn"),    TEXT("RainOn")};
 static_assert(UE_ARRAY_COUNT(Names) == FSnakeProfile::Count);
 FString File()
 {

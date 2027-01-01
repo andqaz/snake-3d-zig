@@ -40,7 +40,7 @@ void ASnakeHUD::LoadFruitAudio()
 
 void ASnakeHUD::BiteSound()
 {
-    const float Gain = Profile.Values[FSnakeProfile::Effects] * .085f;
+    const float Gain = Profile.Effect(FSnakeProfile::FruitFX) * .085f;
     if (Gain <= 0)
         return;
     const int Index = Scene.FruitKind * 2 + (Scene.Climate.Wetness >= .5f ? 1 : 0);

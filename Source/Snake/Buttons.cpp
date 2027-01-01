@@ -50,7 +50,15 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
               : Icons           ? 136
                                 : 180) *
                  S);
-        const bool Mixer = Screen == Page::Audio && !R.Value.IsEmpty();
+        const auto Switch = FSnakeProfile::AudioSwitch(R.Id);
+        const bool Mixer = Switch != FSnakeProfile::Count;
+        const bool Muted = Mixer && (!Profile.Values[Switch] || !Profile.Values[R.Id]);
+        if (Muted)
+        {
+            DrawLine(L + 16 * S, Cy - 15 * S, L + 46 * S, Cy + 15 * S, FLinearColor::Black, 5 * S);
+            DrawLine(L + 16 * S, Cy - 15 * S, L + 46 * S, Cy + 15 * S,
+                     FLinearColor::FromSRGBColor(FColor(255, 106, 70)), 3 * S);
+        }
         if (!R.Value.IsEmpty())
         {
             const bool HomePage = Screen == Page::Home;
@@ -68,7 +76,7 @@ void ASnakeHUD::Buttons(float X, float Y, float W, float H, float S)
                 for (int J = 0; J < 10; J++)
                 {
                     auto C = FLinearColor::FromSRGBColor(F > .28f ? Ink : Accent);
-                    if (J >= Profile.Values[R.Id])
+                    if (Muted || J >= Profile.Values[R.Id])
                         C.A = .21f;
                     Tile(L + W * (.48f + .031f * J), Cy - 9 * S, 10 * S, 18 * S, 3 * S, C);
                 }
