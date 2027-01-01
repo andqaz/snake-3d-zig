@@ -1,5 +1,76 @@
 // Проверка границ, столкновений, роста и заполнения поля.
 #include "Match.h"
+// Сглаживаем неподвижные углы маршрута, затем сдвигаем кольца по нему.
+// При интерполяции уже движущихся звеньев изгиб менял длину дважды за клетку.
+FVector FSnakeMatch::Centerline(double Along) const
+{
+    const int I = FMath::Clamp(FMath::RoundToInt(Along), 0, Cells.Num() - 1);
+    const FIntPoint Center = Cells[I];
+    const FVector In = FSnakeMatch::Point(I ? Center - Cells[I - 1] : Direction * -1);
+    const FVector Out = Cells.IsValidIndex(I + 1) ? FSnakeMatch::Point(Cells[I + 1] - Center) : In;
+    const double U = Along - I;
+    const double Blend = .5 * FMath::Square(FMath::Max(0., U + .5));
+    return FSnakeMatch::Point(Center) + In * U + (Out - In) * Blend;
+}
+
+bool FSnakeMatch::Blocked(FIntPoint Next) const
+{
+    const int Hit = Cells.Find(Next);
+    return Wall.Blocks(Next) || FMath::Abs(Next.X) > Radius || FMath::Abs(Next.Y) > Radius ||
+           (Hit >= 0 && Hit < Cells.Num() - 1);
+}
+
+bool FSnakeMatch::StopAtContact()
+{
+    const auto Next = Cells[0] + Direction;
+    if (!Blocked(Next))
+        return false;
+
+    // Для края и стены нос уже у границы клетки. У тела есть свободное
+    // пространство до чешуи, особенно на изгибе и возле кончика хвоста.
+    double Contact = .12;
+    const int Hit = Cells.Find(Next);
+    if (Hit > 0 && Hit < Cells.Num() - 1)
+    {
+        constexpr double NoseOffset = 16., NoseRadius = 10., BodyRadius = 12.;
+        constexpr int Samples = 64;
+        const FVector Origin = Point(Cells[0]);
+        const FVector Forward = Point(Direction);
+        const FVector Neck = Point(Cells[1]);
+        const double Tail = Cells.Num() - 1;
+        // Одинаковая сетка отсчётов при любом FPS, включая кадр после поворота.
+        Contact = 1.;
+        const int LastSample = FMath::Min(Samples, int(Fraction * Samples));
+        for (int I = 0; I <= LastSample; ++I)
+        {
+            const double T = double(I) / Samples;
+            const FVector Head = Origin + T * Forward;
+            const FVector Nose = Head + NoseOffset * (Head - FMath::Lerp(Neck, Origin, T)).GetSafeNormal();
+            for (int J = -6; J <= 6; ++J)
+            {
+                const double Along = Hit + J / 8.;
+                if (Along + T > Tail)
+                    break;
+                const double Reach = NoseRadius + BodyRadius * Taper(Tail, Along + T);
+                if (FVector::DistSquared2D(Nose, Centerline(Along)) <= Reach * Reach)
+                {
+                    Contact = T;
+                    break;
+                }
+            }
+            if (Contact == T)
+                break;
+        }
+    }
+    if (Fraction >= Contact)
+    {
+        DistanceTravelled -= Fraction - Contact;
+        Fraction = Contact;
+        Phase = EPhase::Dead;
+    }
+    return true;
+}
+
 void FSnakeMatch::Turn(FIntPoint D)
 {
     const auto Last = Buffer.IsEmpty() ? Direction : Buffer.Last();
@@ -12,8 +83,9 @@ void FSnakeMatch::Turn(FIntPoint D)
     }
     else if (Phase == EPhase::Moving && Buffer.Num() < QueueDepth && D != Last)
     {
-        // В первые миллисекунды шага ещё можно свернуть на текущей клетке.
-        if (Fraction < .095 && Buffer.IsEmpty())
+        // Перед ударом разрешаем уйти в свободную клетку, пока нос не коснулся препятствия.
+        if (Buffer.IsEmpty() && Cells[0] + D != Cells[1] &&
+            (Fraction < .095 || (Blocked(Cells[0] + Direction) && !Blocked(Cells[0] + D))))
             Direction = D;
         else
             Buffer.Add(D);
@@ -39,17 +111,8 @@ bool FSnakeMatch::Advance(double Delta)
     DistanceTravelled += Step;
     auto Next = Cells[0] + Direction;
     const bool Eat = Next == Food;
-    const int Hit = Cells.Find(Next);
-    if (Wall.Blocks(Next) || FMath::Abs(Next.X) > Radius || FMath::Abs(Next.Y) > Radius ||
-        (Hit >= 0 && Hit < Cells.Num() - 1))
-    {
-        if (Fraction > .12)
-        {
-            Fraction = 0;
-            Phase = EPhase::Dead;
-        }
+    if (StopAtContact())
         return false;
-    }
     if (Fraction < 1)
         return false;
     Fraction -= 1;
@@ -61,6 +124,8 @@ bool FSnakeMatch::Advance(double Delta)
         Direction = Buffer[0];
         Buffer.RemoveAt(0);
     }
+    // Остаток длинного кадра уже относится к следующему направлению.
+    StopAtContact();
     if (!Eat)
         return false;
     Score++;

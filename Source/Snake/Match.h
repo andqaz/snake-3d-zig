@@ -53,8 +53,19 @@ struct FSnakeMatch
     {
         return FVector(-P.Y * Pitch, P.X * Pitch, 0);
     }
+    /// Возвращает ось тела в координатах маршрута без сдвига текущего шага.
+    FVector Centerline(double Along) const;
+    /// Сужение тела к кончику хвоста для модели и проверки контакта.
+    static double Taper(double Tail, double S)
+    {
+        return FMath::Min(1., pow(FMath::Max(0., Tail - S) / FMath::Min(4., Tail * .68), .67));
+    }
     /// Сглаживает путь по дробному номеру звена для обеих моделей.
     FVector Path(double S) const;
     /// Интерполирует звено на текущем отрезке маршрута.
     FVector Link(int Index) const;
+
+private:
+    bool Blocked(FIntPoint Next) const;
+    bool StopAtContact();
 };

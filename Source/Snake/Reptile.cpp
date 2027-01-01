@@ -4,20 +4,6 @@ namespace SnakeArt
 {
 namespace
 {
-// Сглаживаем неподвижные углы маршрута, затем сдвигаем кольца по нему.
-// При интерполяции уже движущихся звеньев изгиб менял длину дважды за клетку.
-FVector SkinPath(const FSnakeMatch &G, double S)
-{
-    const double Along = S - G.Fraction;
-    const int I = FMath::Clamp(FMath::RoundToInt(Along), 0, G.Cells.Num() - 1);
-    const FIntPoint Center = G.Cells[I];
-    const FVector In = FSnakeMatch::Point(I ? Center - G.Cells[I - 1] : G.Direction * -1);
-    const FVector Out = G.Cells.IsValidIndex(I + 1) ? FSnakeMatch::Point(G.Cells[I + 1] - Center) : In;
-    const double U = Along - I;
-    const double Blend = .5 * FMath::Square(FMath::Max(0., U + .5));
-    return FSnakeMatch::Point(Center) + In * U + (Out - In) * Blend;
-}
-
 // Бегущая волна от шеи к хвосту. Фаза привязана к пути и замирает на паузе.
 double Slither(const FSnakeMatch &G, int Biome, double S)
 {
@@ -85,7 +71,7 @@ void Reptile(int Biome, const FSnakeMatch &G, double Time, const FFeedPose &Pose
                          : Horns ? FColor(255, 202, 126)
                          : Frost ? FColor(217, 243, 239)
                                  : FColor(208, 199, 112);
-    auto Path = [&](double S) { return SkinPath(G, S); };
+    auto Path = [&](double S) { return G.Centerline(S - G.Fraction); };
     const FVector Up = FVector::UpVector;
     SerpentHead(Biome, Pose,
                 (1 - Fall) * (1 - Pose.Jaw) * (1 - Pose.Throat) * pow(FMath::Max(0., sin(Time * 3.2)), 6), Skin,
@@ -147,8 +133,7 @@ void Reptile(int Biome, const FSnakeMatch &G, double Time, const FFeedPose &Pose
         double S = K / 15.;
         FVector P = Path(FMath::Min(S, Tail)),
                 T = (Path(FMath::Min(End, S + .01)) - Path(S - .01)).GetSafeNormal();
-        double R = (12 + (Horns ? 6. : 3.) * FMath::Min(1., (S - .5) * .64)) *
-                   FMath::Min(1., pow(FMath::Max(0., Tail - S) / FMath::Min(4., Tail * .68), .67));
+        double R = (12 + (Horns ? 6. : 3.) * FMath::Min(1., (S - .5) * .64)) * FSnakeMatch::Taper(Tail, S);
         // Волна растяжения глотки проходит по телу после каждого укуса.
         const double Start = FMath::SmoothStep(.54, 1., Pose.Intake) * exp(-FMath::Square((S - .42) / .56));
         const double Travel = exp(-FMath::Square((S - .42 - G.BiteAge * (Frost ? 4.3 : 5.2)) / .56)) *

@@ -45,6 +45,9 @@ void CheckWalls()
     G = FSnakeMatch();
     G.Wall.Enable();
     G.Wall.Cells = {{2, 0}, {3, 0}, {4, 0}};
+    G.Wall.Age = FSnakeWall::Warning;
+    G.Wall.LowerAt = 10;
+    check(!G.Wall.Blocks({2, 0}));
     G.Wall.Age = 2;
     G.Wall.LowerAt = 10;
     G.Turn({1, 0});
@@ -62,6 +65,16 @@ void CheckWalls()
     UE_LOG(LogTemp, Display, TEXT("Wall rules passed"));
 }
 } // namespace
+/// Задаёт одинаковый подход к поперечному участку тела для теста правил и контрольного кадра.
+void PrepareSelfContact(FSnakeMatch &Match)
+{
+    Match.Cells = {{0, 0},   {1, 0},  {2, 0},  {2, -1}, {2, -2}, {1, -2}, {0, -2}, {-1, -2},
+                   {-1, -1}, {-1, 0}, {-1, 1}, {-1, 2}, {-1, 3}, {-1, 4}, {-1, 5}, {-1, 6}};
+    Match.Direction = {-1, 0};
+    Match.Turn({-1, 0});
+    Match.Food = {5, 4};
+}
+
 /// Останавливает тестовую сборку при регрессии симуляции.
 void VerifySnakeRules()
 {
@@ -121,7 +134,33 @@ void VerifySnakeRules()
     Match.Cells = {{1, 1}, {1, 2}, {2, 2}, {2, 1}, {3, 1}};
     Match.Turn({1, 0});
     Match.Advance(.05);
-    check(Match.Phase == EPhase::Dead);
+    check(Match.Phase == EPhase::Moving);
+    FSnakeMatch Escape = Match;
+    Escape.Turn({0, -1});
+    for (int I = 0; I < 10; ++I)
+        Escape.Advance(.025);
+    check(Escape.Phase == EPhase::Moving && Escape.Cells[0] == FIntPoint(1, 0));
+    for (int I = 0; I < 10; ++I)
+        Match.Advance(.025);
+    check(Match.Phase == EPhase::Dead && Match.Fraction > .3);
+    Match = FSnakeMatch();
+    Match.Cells = {{1, 1}, {1, 2}, {2, 2}, {2, 1}};
+    Match.Turn({1, 0});
+    for (int I = 0; I < 11; ++I)
+        Match.Advance(.025);
+    check(Match.Phase == EPhase::Moving && Match.Cells[0] == FIntPoint(2, 1));
+    double Contact = 0;
+    for (double Delta : {.09, .025, .007})
+    {
+        Match = FSnakeMatch();
+        PrepareSelfContact(Match);
+        for (int I = 0; I < 50; ++I)
+            Match.Advance(Delta);
+        check(Match.Phase == EPhase::Dead && Match.Fraction > .2 && Match.Fraction < .3);
+        check(Contact == 0 || Contact == Match.Fraction);
+        Contact = Match.Fraction;
+        check(FMath::IsNearlyEqual(Match.DistanceTravelled, Contact));
+    }
     Match = FSnakeMatch();
     Match.Cells.Reset();
     for (int Y = -7; Y <= 7; Y++)

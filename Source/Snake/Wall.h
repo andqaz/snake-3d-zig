@@ -22,6 +22,6 @@ struct FSnakeWall
     bool Blocks(FIntPoint Cell) const
     {
         const int Index = Cells.IndexOfByKey(Cell);
-        return Index != INDEX_NONE && Age >= Warning && (Age < LowerAt || Height(Index) > .075);
+        return Index != INDEX_NONE && Height(Index) > .075;
     }
 };

@@ -139,6 +139,28 @@ void ASnakeHUD::Verify()
     auto Shot = [](const TCHAR *Name) {
         FScreenshotRequest::RequestScreenshot(FString(Name) + TEXT(".png"), true, false);
     };
+    if (FParse::Param(FCommandLine::Get(), TEXT("SnakeContactCheck")))
+    {
+        if (Frame == 2)
+        {
+            Profile.Values[FSnakeProfile::World] = Biomes::Steppe;
+            Apply();
+            StartRound();
+            extern void PrepareSelfContact(FSnakeMatch & Match);
+            PrepareSelfContact(Match);
+        }
+        if (Frame == 80)
+        {
+            check(Match.Phase == FSnakeMatch::EPhase::Dead && Match.Fraction > .2);
+            Shot(TEXT("SelfContact"));
+        }
+        if (Frame == 86)
+        {
+            UE_LOG(LogTemp, Display, TEXT("Self contact passed"));
+            FPlatformMisc::RequestExit(false);
+        }
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(), TEXT("SnakeStability")))
     {
         if ((Frame >= 44 && Frame < 60) || (Frame >= 190 && Frame < 201))
