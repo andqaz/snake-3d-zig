@@ -6,6 +6,7 @@
 #include "Habitat.h"
 #include "Profile.h"
 #include "Language.h"
+#include "SwipeGesture.h"
 #include "SnakeMode.generated.h"
 
 /// Создаёт режим с собственной камерой и интерфейсом.
@@ -80,7 +81,7 @@ private:
     void LanguagePanel();
     void SelectLanguage();
     /** Воспроизводит звук предмета текущего мира через переключатели эффектов и поражения. */
-    void PickupSound(const TCHAR *Suffix, bool Blast = false);
+    void PickupSound(const TCHAR *Suffix, bool Blast = false, float Pitch = 1.f);
     void WallSound(bool Rising);
     UPROPERTY()
     TObjectPtr<class UAudioComponent> WallChannel;
@@ -91,8 +92,7 @@ private:
     bool Paused = false, NewRecord = false;
     double Clock = 0, Opened = 0, RecordTime = -10;
     // Жест начинается только при новом касании на игровом поле.
-    FVector2D GestureStart{};
-    bool TrackingSwipe = false;
+    FSwipeGesture Gesture;
     bool MenuHovered = false;
     /** Возвращает общие границы отрисовки и обработки нажатия в координатах Canvas. */
     FBox2D PauseBounds() const;

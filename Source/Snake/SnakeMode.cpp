@@ -141,6 +141,7 @@ void ASnakeHUD::Simulate(double Dt)
         }
     }
     const double HeartLeft = Match.Heart.Left, BombLeft = Match.Bomb.Left;
+    const double ClockLeft = Match.Clock.Left, PreviousStep = Match.StepSeconds();
     const auto PreviousFood = Match.Food;
     const bool HadExtra = Match.Extra.Left > 0;
     const bool Ate = Match.Advance(Dt);
@@ -152,6 +153,10 @@ void ASnakeHUD::Simulate(double Dt)
     }
     if (!HadExtra && Match.Extra.Left > 0)
         Scene.ExtraKind = (Scene.FruitKind + FMath::RandRange(1, Fruits::Count - 1)) % Fruits::Count;
+    if (ClockLeft <= 0 && Match.Clock.Left > 0)
+        PickupSound(TEXT("Pulse"), false, 1.55f);
+    if (Match.StepSeconds() > PreviousStep)
+        PickupSound(TEXT("Heart"), false, .76f);
     if (Match.Heart.Left > HeartLeft)
         PickupSound(TEXT("Pulse"));
     if (Match.Bomb.Left > BombLeft)

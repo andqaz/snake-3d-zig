@@ -4,6 +4,13 @@
  */
 #include "Match.h"
 
+void FSnakeMatch::OfferClock()
+{
+    // При быстром сборе продлеваем время, сохраняя цель на её клетке.
+    if (Clock.Left > 0 || PlacePickup(Clock, false))
+        Clock.Left = ClockLifetime;
+}
+
 void FSnakeMatch::EnableBombs(bool Enabled)
 {
     if (!Enabled)
@@ -17,6 +24,7 @@ void FSnakeMatch::EnableBombs(bool Enabled)
 
 void FSnakeMatch::UpdatePickups(double Delta)
 {
+    Clock.Left = FMath::Max(0., Clock.Left - Delta);
     HeartAge += Delta;
     Heart.Left = FMath::Max(0., Heart.Left - Delta);
     if (BombDelay < 0)
@@ -59,7 +67,7 @@ bool FSnakeMatch::PlacePickup(FPickup &Item, bool Hazard)
     for (const auto &Pair : Parents)
     {
         const auto Q = Pair.Key;
-        if (Q == Cells[0] || HasFruit(Q) || Heart.At(Q))
+        if (Q == Cells[0] || HasFruit(Q) || HasPickup(Q))
             continue;
         auto Distance = [Q](FIntPoint P) { return FMath::Abs(Q.X - P.X) + FMath::Abs(Q.Y - P.Y); };
         if (!Hazard ||
@@ -69,14 +77,16 @@ bool FSnakeMatch::PlacePickup(FPickup &Item, bool Hazard)
     if (Hazard)
     {
         // Сохраняем хотя бы один маршрут к каждой активной цели.
-        for (auto Target : {Food, Extra.Cell})
+        TArray<FIntPoint> Targets{Food};
+        for (const auto *Goal : {&Extra, &Heart, &Clock})
+            if (Goal->Left > 0)
+                Targets.Add(Goal->Cell);
+        for (auto Target : Targets)
         {
             if (!Parents.Contains(Target))
                 return false;
             for (auto P = Target; P != Cells[0]; P = Parents.FindChecked(P))
                 Options.RemoveSingleSwap(P);
-            if (!Extra.Left)
-                break;
         }
     }
     if (Options.IsEmpty())

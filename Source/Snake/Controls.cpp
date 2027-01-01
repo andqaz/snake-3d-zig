@@ -19,30 +19,17 @@ bool ASnakeHUD::ReadPointer(float &X, float &Y, bool &Pressed, bool &Released)
 
 void ASnakeHUD::Swipe()
 {
-    float X, Y;
-    bool Down;
+    float X = 0, Y = 0;
+    bool Down = false;
     PlayerOwner->GetInputTouchState(ETouchIndex::Touch1, X, Y, Down);
     const FVector2D Point(X, Y);
     if (PlayerOwner->WasInputKeyJustPressed(EKeys::TouchKeys[ETouchIndex::Touch1]))
-    {
-        GestureStart = Point;
-        TrackingSwipe = true;
-    }
-    if (!TrackingSwipe)
-        return;
-    const FVector2D Delta = Point - GestureStart;
-    const double Threshold = FMath::Min(Canvas->SizeX, Canvas->SizeY) * .045;
-    if (Delta.Size() >= Threshold)
-    {
-        const bool Horizontal = FMath::Abs(Delta.X) > FMath::Abs(Delta.Y);
-        Match.Turn(Horizontal ? FIntPoint(Delta.X > 0 ? 1 : -1, 0) : FIntPoint(0, Delta.Y > 0 ? 1 : -1));
-        TrackingSwipe = false;
-    }
-    else if (!Down)
-    {
-        TrackingSwipe = false;
+        Gesture.Begin(Point, FMath::Min(Canvas->SizeX, Canvas->SizeY));
+    const auto Direction = Gesture.Move(Point);
+    if (Direction != FIntPoint::ZeroValue)
+        Match.Turn(Direction);
+    if (!Down && Gesture.End(Point))
         Return();
-    }
 }
 
 void ASnakeHUD::Controls()

@@ -22,7 +22,8 @@ struct FSnakeMatch
             return Left > 0 && Cell == P;
         }
     };
-    FPickup Heart, Bomb, Extra;
+    static constexpr double ClockLifetime = 10.;
+    FPickup Heart, Bomb, Extra, Clock;
     double FoodAge = 10, ExtraAge = 0;
     double FoodLeft = 29;
     /// Проверяет обе цели, включая дополнительную только во время её активности.
@@ -39,7 +40,7 @@ struct FSnakeMatch
     /// Проверяет занятость клетки предметами для размещения фруктов и стен.
     bool HasPickup(FIntPoint P) const
     {
-        return Heart.At(P) || Bomb.At(P);
+        return Heart.At(P) || Bomb.At(P) || Clock.At(P);
     }
     /// Возвращает силу захвата предмета во время движения головы к его клетке.
     double IntakeAt(FIntPoint P) const
@@ -51,7 +52,7 @@ struct FSnakeMatch
     /// Продолжительность шага при нормальной скорости в секундах.
     double StepSeconds() const
     {
-        return FMath::Max(.14, .255 - Score * .002);
+        return FMath::Max(.14, .255 - SpeedLevel() * .002);
     }
     static constexpr double Pitch = 50;
     enum class EPhase
@@ -115,6 +116,20 @@ struct FSnakeMatch
     FVector Link(int Index) const;
 
 private:
+    static constexpr int AccelerationsPerClock = 12;
+    static constexpr int ClockSlowdown = 2;
+    // Последняя ступень укорочена из-за ограничения длительности шага.
+    static constexpr int MaxSpeedLevel = 58;
+    int SpeedDiscount = 0, Accelerations = 0;
+    int SpeedLevel() const
+    {
+        return FMath::Min(Score - SpeedDiscount, MaxSpeedLevel);
+    }
+    void OfferClock();
+    // Один запас времени на клетку, независимо от скорости и числа команд.
+    static constexpr double ManeuverSeconds = .5;
+    double BrakingTime = 0;
+    bool Brake(double Delta);
     double ExtraDelay = 0;
     void UpdateFruit(double Delta);
     bool PlaceTimedFruit(bool Secondary);

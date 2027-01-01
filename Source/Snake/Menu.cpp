@@ -159,7 +159,7 @@ void ASnakeHUD::Open(Page Next)
     Opened = Clock;
     Selection = Next == Page::Language ? Languages.Current : 0;
     Capture = -1;
-    TrackingSwipe = false;
+    Gesture = {};
     MenuHovered = false;
     PlayerOwner->bShowMouseCursor = true;
     if (Screen == Page::Home || (Screen == Page::Records && !Paused))

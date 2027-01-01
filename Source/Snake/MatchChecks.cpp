@@ -1,8 +1,58 @@
 // Проверки правил без рендера для диагностического запуска SnakeCheck.
 #include "Match.h"
+#include "SwipeGesture.h"
 #if !UE_BUILD_SHIPPING
 namespace
 {
+void CheckManeuvers()
+{
+    using Phase = FSnakeMatch::EPhase;
+    FSwipeGesture Swipe;
+    Swipe.Begin({100, 100}, 1000);
+    check(Swipe.Move({104, 99}) == FIntPoint::ZeroValue);
+    check(Swipe.Move({141, 100}) == FIntPoint(1, 0));
+    check(Swipe.Move({184, 104}) == FIntPoint::ZeroValue);
+    check(Swipe.Move({186, 60}) == FIntPoint(0, -1));
+    check(Swipe.Move({130, 60}) == FIntPoint(-1, 0));
+    check(Swipe.Move({130, 110}) == FIntPoint(0, 1));
+    check(!Swipe.End({130, 110}));
+    Swipe.Begin({42, 42}, 600);
+    check(Swipe.End({42, 43}));
+    for (double Rate : {.76, 1., 1.24})
+    {
+        FSnakeMatch Game;
+        Game.Cells = {{7, 0}, {6, 0}, {5, 0}, {4, 0}};
+        Game.Food = {-5, 4};
+        Game.Rate = Rate;
+        Game.Score = 60;
+        Game.Turn({1, 0});
+        for (int I = 0; I < 19; ++I)
+            Game.Advance(.025);
+        check(Game.Phase == Phase::Moving && Game.Fraction < .12);
+        Game.Phase = Phase::Pause;
+        Game.Advance(10.);
+        Game.Phase = Phase::Moving;
+        Game.Advance(.025);
+        check(Game.Phase == Phase::Moving);
+        auto Hit = Game;
+        Hit.Advance(.05);
+        check(Hit.Phase == Phase::Dead);
+        Game.Turn({-1, 0});
+        check(Game.Direction == FIntPoint(1, 0));
+        Game.Turn({0, 1});
+        for (int I = 0; I < 8; ++I)
+            Game.Advance(.025);
+        check(Game.Phase == Phase::Moving && Game.Cells[0].Y > 0);
+    }
+    FSnakeMatch Corner;
+    Corner.Cells = {{6, 0}, {5, 0}, {4, 0}, {3, 0}};
+    Corner.Fraction = .96;
+    Corner.Turn({1, 0});
+    Corner.Advance(.09);
+    check(Corner.Cells[0] == FIntPoint(7, 0) && Corner.Phase == Phase::Moving);
+    UE_LOG(LogTemp, Display, TEXT("Swipe and maneuver checks passed"));
+}
+
 void CheckFruitTiming()
 {
     using Phase = FSnakeMatch::EPhase;
@@ -37,6 +87,50 @@ void CheckFruitTiming()
         Bite.Advance(.025);
     check(Bite.Score == 1 && !Bite.Extra.Left && Bite.Food == Main && Bite.FoodLeft > 2 && Bite.Cells.Num() == 5);
     UE_LOG(LogTemp, Display, TEXT("Fruit timing passed"));
+}
+
+void CheckClock()
+{
+    FSnakeMatch G;
+    G.Turn({1, 0});
+    auto Move = [&]() {
+        G.Fraction = .99;
+        return G.Advance(.01);
+    };
+    auto EatTwelve = [&](bool TurnAtCorner) {
+        for (int I = 1; I <= 12; ++I)
+        {
+            if (TurnAtCorner && I == 7)
+                G.Direction = {0, 1};
+            // Оставляем заданный маршрут свободным от случайных сердец.
+            G.Heart.Left = 0;
+            G.Food = G.Cells[0] + G.Direction;
+            check(Move());
+            check((G.Clock.Left > 0) == (I == 12));
+        }
+    };
+    EatTwelve(true);
+    check(!G.HasFruit(G.Clock.Cell) && !G.Cells.Contains(G.Clock.Cell) && G.HasPickup(G.Clock.Cell));
+    auto Expire = G;
+    Expire.Phase = FSnakeMatch::EPhase::Pause;
+    Expire.Advance(12.);
+    check(Expire.Clock.Left == FSnakeMatch::ClockLifetime);
+    Expire.Phase = FSnakeMatch::EPhase::Moving;
+    Expire.Advance(11.);
+    check(!Expire.Clock.Left && Expire.StepSeconds() == G.StepSeconds());
+    G.Food = {-4, 3};
+    G.Clock.Cell = G.Cells[0] + G.Direction;
+    const int Length = G.Cells.Num();
+    check(!Move() && !G.Clock.Left && G.Score == 12 && G.Cells.Num() == Length);
+    check(FMath::IsNearlyEqual(G.StepSeconds(), .235));
+    G.Direction = {-1, 0};
+    EatTwelve(false);
+    check(FMath::IsNearlyEqual(G.StepSeconds(), .211));
+    G.Score = 65;
+    G.Food = {-5, 3};
+    G.Clock.Cell = G.Cells[0] + G.Direction;
+    check(!Move() && FMath::IsNearlyEqual(G.StepSeconds(), .143));
+    UE_LOG(LogTemp, Display, TEXT("Clock rules passed"));
 }
 
 void CheckPickups()
@@ -125,6 +219,10 @@ void CheckWalls()
     G.Wall.Age = 2;
     G.Wall.LowerAt = 10;
     G.Turn({1, 0});
+    for (int I = 0; I < 10; ++I)
+        G.Advance(.05);
+    check(G.Phase == FSnakeMatch::EPhase::Moving);
+    G.Advance(.05);
     G.Advance(.05);
     check(G.Phase == FSnakeMatch::EPhase::Dead);
     G = FSnakeMatch();
@@ -153,7 +251,9 @@ void PrepareSelfContact(FSnakeMatch &Match)
 void VerifySnakeRules()
 {
     CheckWalls();
+    CheckManeuvers();
     CheckFruitTiming();
+    CheckClock();
     CheckPickups();
     using EPhase = FSnakeMatch::EPhase;
     FSnakeMatch Match;
@@ -203,7 +303,7 @@ void VerifySnakeRules()
     check(Match.Buffer.Num() == 2 && Match.Buffer.Last() == FIntPoint(-1, 0));
     Match = FSnakeMatch();
     Match.Turn({1, 0});
-    for (int I = 0; I < 75; I++)
+    for (int I = 0; I < 90; I++)
         Match.Advance(.025);
     check(Match.Phase == EPhase::Dead);
     Match = FSnakeMatch();
@@ -213,10 +313,11 @@ void VerifySnakeRules()
     check(Match.Phase == EPhase::Moving);
     FSnakeMatch Escape = Match;
     Escape.Turn({0, -1});
-    for (int I = 0; I < 10; ++I)
+    check(Escape.Direction == FIntPoint(0, -1));
+    for (int I = 0; I < 11; ++I)
         Escape.Advance(.025);
     check(Escape.Phase == EPhase::Moving && Escape.Cells[0] == FIntPoint(1, 0));
-    for (int I = 0; I < 10; ++I)
+    for (int I = 0; I < 32; ++I)
         Match.Advance(.025);
     check(Match.Phase == EPhase::Dead && Match.Fraction > .54 && Match.Fraction < .7);
     Match = FSnakeMatch();
@@ -230,7 +331,7 @@ void VerifySnakeRules()
     {
         Match = FSnakeMatch();
         PrepareSelfContact(Match);
-        for (int I = 0; I < 50; ++I)
+        for (int I = 0; I < 130; ++I)
             Match.Advance(Delta);
         check(Match.Phase == EPhase::Dead && Match.Fraction > .2 && Match.Fraction < .3);
         check(Contact == 0 || Contact == Match.Fraction);

@@ -76,8 +76,32 @@ bool FSnakeMatch::StopAtContact()
     return true;
 }
 
+// Тормозим до границы контакта. На повороте смещение носа остаётся меньше
+// четырёх сантиметров, поэтому при спасении голова не отскакивает от стены.
+bool FSnakeMatch::Brake(double Delta)
+{
+    if (BrakingTime >= ManeuverSeconds || !Blocked(Cells[0] + Direction))
+        return false;
+    BrakingTime = FMath::Min(ManeuverSeconds, BrakingTime + FMath::Min(Delta, .09));
+    const double T = BrakingTime / ManeuverSeconds;
+    const double Target = .08 * T * (2. - T);
+    DistanceTravelled += Target - Fraction;
+    Fraction = Target;
+    return true;
+}
+
 void FSnakeMatch::Turn(FIntPoint D)
 {
+    if (Phase == EPhase::Moving && Blocked(Cells[0] + Direction))
+    {
+        // Свободный выход важнее накопленных команд. Запрещаем разворот в шею.
+        if (D != Direction * -1 && Cells[0] + D != Cells[1] && !Blocked(Cells[0] + D))
+        {
+            Buffer.Reset();
+            Direction = D;
+        }
+        return;
+    }
     const auto Last = Buffer.IsEmpty() ? Direction : Buffer.Last();
     if (D == Last * -1)
         return;
@@ -88,9 +112,7 @@ void FSnakeMatch::Turn(FIntPoint D)
     }
     else if (Phase == EPhase::Moving && Buffer.Num() < QueueDepth && D != Last)
     {
-        // Перед ударом разрешаем уйти в свободную клетку, пока нос не коснулся препятствия.
-        if (Buffer.IsEmpty() && Cells[0] + D != Cells[1] &&
-            (Fraction < .095 || (Blocked(Cells[0] + Direction) && !Blocked(Cells[0] + D))))
+        if (Buffer.IsEmpty() && Cells[0] + D != Cells[1] && Fraction < .095)
             Direction = D;
         else
             Buffer.Add(D);
@@ -113,6 +135,8 @@ bool FSnakeMatch::Advance(double Delta)
     Wall.Advance(*this, Delta);
     UpdatePickups(Delta);
     UpdateFruit(Delta);
+    if (Brake(Delta))
+        return false;
     const double Step = StepFraction(Delta);
     Fraction += Step;
     DistanceTravelled += Step;
@@ -128,12 +152,18 @@ bool FSnakeMatch::Advance(double Delta)
     Cells.Insert(Next, 0);
     if (Bomb.At(Next))
     {
-        Bomb.Left = Heart.Left = 0;
+        Bomb.Left = Heart.Left = Clock.Left = 0;
         Exploded = true;
         Phase = EPhase::Dead;
         DistanceTravelled -= Fraction;
         Fraction = 0;
         return false;
+    }
+    if (Clock.At(Next))
+    {
+        Clock.Left = 0;
+        // Очки сверх предела не должны поглощать эффект часов.
+        SpeedDiscount = Score - FMath::Max(0, SpeedLevel() - ClockSlowdown);
     }
     if (Heart.At(Next))
     {
@@ -145,10 +175,17 @@ bool FSnakeMatch::Advance(double Delta)
         Direction = Buffer[0];
         Buffer.RemoveAt(0);
     }
-    // Остаток длинного кадра уже относится к следующему направлению.
-    StopAtContact();
+    BrakingTime = 0;
+    // Даже при большом остатке шага даём игроку время на следующей клетке.
+    if (Blocked(Cells[0] + Direction))
+    {
+        if (!Buffer.IsEmpty())
+            Turn(Buffer[0]);
+        Brake(0);
+    }
     if (!Eat)
         return false;
+    const int PreviousSpeed = SpeedLevel();
     Score++;
     BiteAge = 0;
     TArray<FIntPoint> Empty;
@@ -177,7 +214,7 @@ bool FSnakeMatch::Advance(double Delta)
         auto Available = Empty.FilterByPredicate([&](FIntPoint P) { return !HasPickup(P); });
         if (Available.IsEmpty())
         {
-            Heart.Left = Bomb.Left = 0;
+            Heart.Left = Bomb.Left = Clock.Left = 0;
             Available = MoveTemp(Empty);
         }
         if (Extra.At(Next))
@@ -203,6 +240,11 @@ bool FSnakeMatch::Advance(double Delta)
         {
             Heart.Left = 0;
             PlacePickup(Heart, false);
+        }
+        if (SpeedLevel() > PreviousSpeed && ++Accelerations == AccelerationsPerClock)
+        {
+            Accelerations = 0;
+            OfferClock();
         }
     }
     return true;

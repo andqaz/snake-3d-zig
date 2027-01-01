@@ -21,12 +21,12 @@ USoundWave *WorldClip(int World, const FString &Suffix)
     return Clip;
 }
 } // namespace
-void ASnakeHUD::PickupSound(const TCHAR *Suffix, bool Blast)
+void ASnakeHUD::PickupSound(const TCHAR *Suffix, bool Blast, float Pitch)
 {
     const int Gain = Profile.Effect(Blast ? FSnakeProfile::DefeatFX : FSnakeProfile::FruitFX);
     if (Gain > 0)
         if (auto *Clip = WorldClip(Scene.Biome, Suffix))
-            UGameplayStatics::PlaySound2D(this, Clip, Gain * .085f);
+            UGameplayStatics::PlaySound2D(this, Clip, Gain * .085f, Pitch);
 }
 
 void ASnakeHUD::WallSound(bool Rising)

@@ -71,6 +71,50 @@ void Bomb(FSurface &M, FSurface &Glow, const FFinish &Style, double Time, double
     M.Oval({-11, 0, 10.7}, {2, 2, 1.5}, Warning);
 }
 
+// Ободок карманных часов, эмалевый циферблат и заводная головка.
+void PocketWatch(FSurface &M, FSurface &Glow, const FFinish &Style, double Age, double Left)
+{
+    const FColor Gold(248, 166, 42), Ink(21, 39, 62);
+    M.Oval({}, {16, 16, 5}, Style.Metal, 32);
+    M.Oval({0, 0, 4}, {14, 14, 1.2}, {255, 244, 199}, 32);
+    M.Oval({16, 0, 0}, {3, 3.6, 2.4}, Gold, 14);
+    for (int I = 0; I <= 48; ++I)
+    {
+        const double A = I * PI / 24.;
+        const FVector Radial(cos(A), sin(A), 0), Tangent(-sin(A), cos(A), 0);
+        const int Start = M.Points.Num();
+        for (int J = 0; J <= 10; ++J)
+        {
+            const double B = J * PI / 5.;
+            const FVector N = Radial * cos(B) + FVector::UpVector * sin(B);
+            M.Vertex(Radial * 14.4 + FVector(0, 0, 3) + N * 2.1, N, {I / 48., J / 10.}, J == 3 ? Style.Trim : Gold,
+                     Tangent);
+        }
+        if (I)
+            M.Strip(Start - 11, 11);
+    }
+    for (int I = 0; I < 12; ++I)
+    {
+        const double A = I * PI / 6.;
+        M.Oval({10.7 * cos(A), 10.7 * sin(A), 4.85}, {I % 3 ? .86 : 1.48, .64, .45}, Ink, 8,
+               FRotator(0, I * 30, 0));
+    }
+    auto Hand = [&](double Angle, double Length, double Width, double Height, FColor Tint) {
+        const FRotator R(0, Angle, 0);
+        M.Oval(R.Vector() * (Length * .45) + FVector(0, 0, Height), {Length * .58, Width, .58}, Tint, 12, R);
+    };
+    Hand(-60 + 3 * Age, 7, 1.34, 5.6, Ink);
+    Hand(60 + 36 * Age, 10, .95, 6.2, Ink);
+    Hand(360 * Age / FSnakeMatch::ClockLifetime, 11, .53, 6.8, {231, 44, 18});
+    M.Oval({0, 0, 7.3}, {1.8, 1.8, 1}, Gold);
+    // Световые метки гаснут по одной за секунду.
+    for (int I = 0; I < FMath::CeilToInt(Left); ++I)
+    {
+        const double A = -I * 2 * PI / FSnakeMatch::ClockLifetime;
+        Glow.Oval({14.4 * cos(A), 14.4 * sin(A), 5.15}, {.9, .9, .65}, Style.Trim, 8);
+    }
+}
+
 void Ornament(FSurface &M, int World, FColor Trim)
 {
     if (World == Biomes::Grove)
@@ -102,12 +146,13 @@ void Ornament(FSurface &M, int World, FColor Trim)
 void SnakeArt::Pickups(const FSnakeMatch &G, int World, FSurface &Details, FSurface &Light)
 {
     const auto &Style = Finishes[World];
-    for (const auto *Item : {&G.Heart, &G.Bomb})
+    for (const auto *Item : {&G.Heart, &G.Bomb, &G.Clock})
     {
         if (Item->Left <= 0)
             continue;
         const bool Hazard = Item == &G.Bomb;
-        const double Age = (Hazard ? 8. : 10.) - Item->Left;
+        const bool Watch = Item == &G.Clock;
+        const double Age = (Watch ? FSnakeMatch::ClockLifetime : Hazard ? 8. : 10.) - Item->Left;
         const double Beat = 7 * Age + 4 * FMath::Square(FMath::Max(0., 2. - Item->Left));
         const double Pulse = FMath::Pow(.5 + .5 * cos(Beat), 5.);
         const double Catch = G.IntakeAt(Item->Cell);
@@ -119,11 +164,14 @@ void SnakeArt::Pickups(const FSnakeMatch &G, int World, FSurface &Details, FSurf
                                FVector::UpVector * (20 + 2.2 * sin(4 * Age));
         const FQuat Q = FRotator(23 + 5 * sin(3 * Age), 12 * sin(2.4 * Age), 7 * cos(3 * Age)).Quaternion();
         const int Start = Details.Points.Num(), FirstLight = Light.Points.Num();
-        if (Hazard)
+        if (Watch)
+            PocketWatch(Details, Light, Style, Age, Item->Left);
+        else if (Hazard)
             Bomb(Details, Light, Style, Age, Item->Left);
         else
             Heart(Details, Style.Heart, Style.Trim, World);
-        Ornament(Details, World, Style.Trim);
+        if (!Watch)
+            Ornament(Details, World, Style.Trim);
         auto Transform = [&](FSurface &M, int First) {
             for (int I = First; I < M.Points.Num(); ++I)
             {

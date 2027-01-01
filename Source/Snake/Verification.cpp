@@ -169,6 +169,7 @@ void ASnakeHUD::Verify()
             Match.EnableBombs(true);
             Match.Food = {4, 3};
             Match.Heart = {{-2, -2}, 8.};
+            Match.Clock = {{2, -2}, 8.};
             Match.Bomb = {{2, 0}, 6.};
         }
         if (Part == 106)
@@ -288,14 +289,14 @@ void ASnakeHUD::Verify()
     case 136:
         Shot(TEXT("Record"));
         break;
-    case 165:
+    case 184:
         Shot(TEXT("Fall"));
         break;
-    case 201:
+    case 211:
         check(Celebrating());
         Shot(TEXT("Result"));
         break;
-    case 203: {
+    case 212: {
         FSnakeProfile Read;
         Read.Load();
         check(Read.Record() >= 1 && Read.Games == 1);
@@ -314,7 +315,7 @@ void ASnakeHUD::Verify()
         Open(Page::Records);
         break;
     }
-    case 217:
+    case 219:
         Shot(TEXT("Records"));
         break;
     case 220:
@@ -484,15 +485,15 @@ void ASnakeHUD::Verify()
     case 1051:
         Shot(TEXT("Swallow"));
         break;
-    case 1117: {
+    case 1134: {
         FSnakeProfile Loaded;
         Loaded.Load();
-        check(Loaded.Best[Biomes::Dunes] >= 1 && Match.Elapsed > 1.5 && Match.Elapsed < 1.7);
+        check(Loaded.Best[Biomes::Dunes] >= 1 && Match.Elapsed > 2. && Match.Elapsed < 2.2);
         UE_LOG(LogTemp, Display, TEXT("Dune and timer passed"));
         Shot(TEXT("DuneResult"));
         break;
     }
-    case 1120:
+    case 1135:
         Open(Page::Home);
         Open(Page::Audio);
         break;
