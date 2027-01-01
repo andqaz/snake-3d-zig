@@ -17,40 +17,26 @@
     />
     <link rel="icon" href="assets/zig.png" />
     <link rel="stylesheet" href="style.css?v=6" />
-    <link rel="stylesheet" href="language.css?v=2" />
-    <link rel="stylesheet" href="menu.css?v=1" />
+    <link rel="stylesheet" href="language.css?v=1" />
     <link rel="stylesheet" href="hero.css?v=3" />
     <link rel="preload" href="assets/hero0.webp" as="image" />
-    <script type="module" src="site.js?v=6"></script>
+    <script type="module" src="site.js?v=5"></script>
   </head>
   <body>
     <header>
-      <a class="brand" href="#top" aria-label="Snake 3D: ZIG" dir="ltr"
-        ><img src="assets/zig.png" alt="" /><span>ZIG</span></a
+      <a class="brand" href="#top" dir="ltr"
+        ><img src="assets/zig.png" alt="" />ZIG</a
       >
       <nav>
         <a href="#about" data-t="about"></a
         ><a href="#worlds" data-t="worldHeading"></a
         ><a href="#systems" data-t="requirements"></a>
       </nav>
-      <div class="header-tools">
-        <label class="language" data-icon="globe">
-          <select id="language" aria-label="Language">
-            <option value="en">English</option>
-          </select>
-        </label>
-        <button id="menu-toggle" type="button" aria-label="Menu"
-          aria-expanded="false" aria-controls="site-menu">
-          <span aria-hidden="true"></span>
-        </button>
-        <div id="site-menu" hidden>
-          <a id="menu-play" href="./play/"><span data-t="Play"></span></a>
-          <a href="#about"><span data-t="about"></span></a>
-          <a href="#worlds"><span data-t="worldHeading"></span></a>
-          <a href="#systems"><span data-t="download"></span></a>
-          <a href="license.txt"><span data-t="licenseLabel"></span></a>
-        </div>
-      </div>
+      <label class="language" data-icon="globe">
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+        </select>
+      </label>
     </header>
     <main id="top">
       <section class="hero">

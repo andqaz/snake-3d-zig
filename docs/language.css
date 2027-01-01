@@ -1,11 +1,9 @@
 /* Выбор языка в шапке ZIG. Поле и панель используют цвета текущего мира из site.js. */
-.header-tools {
+.language {
   --surface: color-mix(in srgb, var(--bg), var(--accent) 9%);
   --stroke: color-mix(in srgb, var(--bg), var(--accent) 40%);
   --ink: color-mix(in srgb, white, var(--accent) 20%);
   --highlight: color-mix(in srgb, var(--bg), var(--accent) 19%);
-}
-.language {
   position: relative;
   width: min(222px, 56vw);
   flex: none;
